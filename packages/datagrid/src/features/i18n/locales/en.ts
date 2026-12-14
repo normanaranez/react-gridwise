@@ -136,6 +136,18 @@ export interface GridLocale {
   editInvalid: (message: string) => string;
   pasteSkipped: (count: number) => string;
   cellsCleared: (count: number) => string;
+  /** Announced after a fill. */
+  cellsFilled: (count: number) => string;
+  /** Accessible name of a row's drag grip. */
+  rowDragHandle: string;
+  /** Announced when a row is picked up with the keyboard. */
+  rowDragStart: (row: string) => string;
+  /** Announced as the drop position changes. */
+  rowDragOver: (row: string, position: 'before' | 'after' | 'inside', target: string) => string;
+  /** Announced after a drop. */
+  rowDrop: (row: string, position: 'before' | 'after' | 'inside', target: string) => string;
+  /** Announced when a drag is cancelled. */
+  rowDragCancel: (row: string) => string;
   expandRow: string;
   /** Accessible name of the master-detail expand column (visually hidden). */
   detailColumn: string;
@@ -326,6 +338,7 @@ export const en: GridLocale = {
     help: 'Show shortcuts',
     toggleExpand: 'Expand or collapse row',
     clearCells: 'Clear cells',
+    fillDown: 'Fill down',
     edit: 'Edit cell',
     cancelEdit: 'Cancel editing',
     nextCell: 'Save and edit next cell',
@@ -342,6 +355,12 @@ export const en: GridLocale = {
       ? "1 cell wasn't pasted because it isn't editable or valid"
       : `${count} cells weren't pasted because they aren't editable or valid`,
   cellsCleared: (count) => (count === 1 ? 'Cleared 1 cell' : `Cleared ${count} cells`),
+  cellsFilled: (count) => (count === 1 ? 'Filled 1 cell' : `Filled ${count} cells`),
+  rowDragHandle: 'Drag to move row',
+  rowDragStart: (row) => `Picked up ${row}. Use the arrow keys to move, Space to drop, Escape to cancel.`,
+  rowDragOver: (row, position, target) => `${row}: ${position} ${target}`,
+  rowDrop: (row, position, target) => `Moved ${row} ${position} ${target}`,
+  rowDragCancel: (row) => `Move of ${row} cancelled`,
   expandRow: 'Expand row',
   detailColumn: 'Details',
   detailPanel: (rowNumber) => `Details for row ${rowNumber}`,

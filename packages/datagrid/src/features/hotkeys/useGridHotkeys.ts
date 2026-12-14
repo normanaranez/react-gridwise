@@ -23,6 +23,7 @@ export const defaultHotkeys: Readonly<Record<GridHotkeyAction, string>> = {
   help: 'Shift+/',
   toggleExpand: 'Alt+Enter',
   clearCells: 'Delete',
+  fillDown: 'Mod+D',
 };
 
 /** Resolved bindings: defaults merged with overrides; `null` disables an action. */

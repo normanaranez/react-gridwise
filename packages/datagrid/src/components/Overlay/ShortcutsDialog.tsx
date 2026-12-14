@@ -41,6 +41,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
   for (const [action, hotkey] of Object.entries(bindings)) {
     // Paste and clear only do something when a column is editable.
     if (!editable && (action === 'paste' || action === 'clearCells')) continue;
+    if (action === 'fillDown' && !(editable && uiProps.fillHandle)) continue;
     if (hotkey) rows.push([t.shortcutLabels[action as GridHotkeyAction] ?? action, format(hotkey as Parameters<typeof format>[0])]);
   }
 

@@ -135,3 +135,27 @@ test('1.2 pagination, pinned rows and cell menu types are public', async () => {
     'Copy', 'Copy with headers', 'Pagination', 'Rows per page', 'First page', 'Previous page', 'Next page', 'Last page',
   ]);
 });
+
+test('1.3 row drag and fill handle types are public', async () => {
+  const { en, defaultHotkeys } = await import('../../src');
+  type P = DataGridProps<Item>;
+  const drop: import('../../src').RowDropEvent<Item> = { row: { id: 'a' }, rowId: 'a', targetRow: { id: 'b' }, targetRowId: 'b', position: 'inside' };
+  const props: Pick<P, 'rowDrag' | 'onRowDrop' | 'canDropRow' | 'fillHandle'> = {
+    rowDrag: true,
+    onRowDrop: (e) => void e.position,
+    canDropRow: (e: import('../../src').RowDropEvent<Item>) => e.position !== 'inside',
+    fillHandle: true,
+  };
+  const source: import('../../src').CellEditParams<Item>['source'] = 'fill';
+  const slots: import('../../src').ClassNameSlot[] = ['rowDragHandle', 'fillHandle'];
+  const action: import('../../src').GridHotkeyAction = 'fillDown';
+  expect([props.canDropRow?.(drop), source, slots.length, defaultHotkeys[action]]).toEqual([false, 'fill', 2, 'Mod+D']);
+  expect(en.cellsFilled(1)).toBe('Filled 1 cell');
+  expect(en.cellsFilled(3)).toBe('Filled 3 cells');
+  expect(en.rowDragHandle).toBe('Drag to move row');
+  expect(en.rowDragStart('Ada')).toBe('Picked up Ada. Use the arrow keys to move, Space to drop, Escape to cancel.');
+  expect(en.rowDragOver('Ada', 'before', 'Bob')).toBe('Ada: before Bob');
+  expect(en.rowDragOver('Ada', 'inside', 'Docs')).toBe('Ada: inside Docs');
+  expect(en.rowDrop('Ada', 'after', 'Bob')).toBe('Moved Ada after Bob');
+  expect(en.rowDragCancel('Ada')).toBe('Move of Ada cancelled');
+});
