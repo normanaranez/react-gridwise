@@ -241,6 +241,21 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     [table],
   );
 
+  // A new page: start at its top, and keep keyboard focus on a row that is on screen.
+  const pageKey = grid.pagination ? `${grid.pagination.pageIndex}:${grid.pagination.pageSize}` : '';
+  const lastPageKey = useRef(pageKey);
+  // Read during render: by the time the effect runs, the focused row has left the DOM and taken focus with it.
+  const gridHadFocus = useRef(false);
+  if (lastPageKey.current !== pageKey) gridHadFocus.current = !!scrollRef.current?.contains(document.activeElement);
+  useEffect(() => {
+    if (lastPageKey.current === pageKey) return;
+    lastPageKey.current = pageKey;
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    const cell = table.getFocusedCell();
+    const first = rowsRef.current[0];
+    if (cell && first && gridHadFocus.current) focusCell(first.id, cell.column.id, 0);
+  }, [pageKey, table, focusCell]);
+
   /** The next or previous editable cell in display order, wrapping across rows; null at the grid's ends. */
   const nextEditable = useCallback(
     (rowId: string, columnId: string, dir: 1 | -1, sameRow: boolean) => {
@@ -734,7 +749,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       exportData,
       copySelection,
       autosizeColumns: autosize,
-      setPagination: () => {},
+      setPagination: (next) => grid.pagination?.setPagination(next),
       scrollToRow: (index) => rowVirtualizer.scrollToIndex(index, { align: 'start' }),
       refresh: data.refresh,
       focus: () => scrollRef.current?.focus(),

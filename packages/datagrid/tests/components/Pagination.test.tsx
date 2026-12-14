@@ -1,0 +1,133 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type UseDataGridOptions } from '../../src';
+
+interface Item {
+  id: string;
+  n: number;
+  name: string;
+}
+const items: Item[] = Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, n: i, name: i % 2 ? 'odd' : 'even' }));
+const columns: GridColumnDef<Item>[] = [
+  { accessorKey: 'n', header: 'N' },
+  { accessorKey: 'name', header: 'Name' },
+];
+
+function renderHeadless(extra: Partial<UseDataGridOptions<Item>> = {}, data: Item[] = items) {
+  const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+  function Probe() {
+    current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, ...extra });
+    return null;
+  }
+  const view = render(<Probe />);
+  return { grid: () => current.grid!, view };
+}
+const ids = (g: DataGridInstance<Item>) => g.rows.map((r) => r.id);
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('pagination: client data', () => {
+  it('pagination shows the first pageSize rows and pages forward', () => {
+    const { grid } = renderHeadless({ pagination: true, pageSize: 25 });
+    expect(grid().rows).toHaveLength(25);
+    expect(ids(grid())[0]).toBe('r0');
+    expect(grid().pagination).toMatchObject({ pageIndex: 0, pageSize: 25, pageCount: 3, rowCount: 60, canPreviousPage: false, canNextPage: true });
+    act(() => grid().pagination!.setPagination({ pageIndex: 2 }));
+    expect(grid().rows).toHaveLength(10);
+    expect(ids(grid())[0]).toBe('r50');
+    expect(grid().pagination).toMatchObject({ pageIndex: 2, canPreviousPage: true, canNextPage: false });
+  });
+
+  it('pageSize defaults to 25 with pagination', () => {
+    const { grid } = renderHeadless({ pagination: true });
+    expect(grid().rows).toHaveLength(25);
+    expect(grid().pagination!.pageSize).toBe(25);
+  });
+
+  it('a sort change goes back to the first page', () => {
+    const { grid } = renderHeadless({ pagination: true });
+    act(() => grid().pagination!.setPagination({ pageIndex: 1 }));
+    act(() => grid().actions.setSorting([{ id: 'n', desc: true }]));
+    expect(grid().pagination!.pageIndex).toBe(0);
+    expect(ids(grid())[0]).toBe('r59');
+  });
+
+  it('a page size change goes back to the first page', () => {
+    const { grid } = renderHeadless({ pagination: true });
+    act(() => grid().pagination!.setPagination({ pageIndex: 2 }));
+    act(() => grid().pagination!.setPagination({ pageSize: 10 }));
+    expect(grid().pagination).toMatchObject({ pageIndex: 0, pageSize: 10, pageCount: 6 });
+    expect(grid().rows).toHaveLength(10);
+  });
+
+  it('data that shrinks below the current page clamps the page index', () => {
+    const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+    function Probe({ data }: { data: Item[] }) {
+      current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, pagination: true });
+      return null;
+    }
+    const view = render(<Probe data={items} />);
+    act(() => current.grid!.pagination!.setPagination({ pageIndex: 2 }));
+    view.rerender(<Probe data={items.slice(0, 30)} />);
+    expect(current.grid!.pagination!.pageIndex).toBe(1);
+    expect(ids(current.grid!)[0]).toBe('r25');
+  });
+
+  it('asking for a page past the end shows the last page', () => {
+    const { grid } = renderHeadless({ pagination: true });
+    act(() => grid().pagination!.setPagination({ pageIndex: 9 }));
+    expect(grid().pagination!.pageIndex).toBe(2);
+    expect(ids(grid())[0]).toBe('r50');
+  });
+
+  it('onPaginationChange receives the new state', () => {
+    const onPaginationChange = vi.fn();
+    const { grid } = renderHeadless({ pagination: true, onPaginationChange });
+    act(() => grid().pagination!.setPagination({ pageIndex: 1 }));
+    expect(onPaginationChange).toHaveBeenLastCalledWith({ pageIndex: 1, pageSize: 25 });
+  });
+
+  it('without pagination, grid.pagination is null and every row renders', () => {
+    const { grid } = renderHeadless();
+    expect(grid().pagination).toBeNull();
+    expect(grid().rows).toHaveLength(60);
+  });
+
+  it('pagination with fetchGroups is ignored and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { grid } = renderHeadless({
+      pagination: true,
+      data: undefined,
+      fetchPage: async () => ({ rows: [] }),
+      fetchGroups: async () => ({ groups: [] }),
+    });
+    expect(grid().pagination).toBeNull();
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes('pagination'))).toHaveLength(1);
+  });
+});
+
+describe('pagination: styled grid', () => {
+  const cellWith = (text: string) => screen.getAllByRole('gridcell').find((c) => c.textContent === text)!;
+
+  it('ref.setPagination shows that page', async () => {
+    const ref = createRef<DataGridRef<Item>>();
+    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
+    expect(cellWith('0')).toBeDefined();
+    act(() => ref.current!.setPagination({ pageIndex: 1 }));
+    await waitFor(() => expect(cellWith('25')).toBeDefined());
+    expect(screen.getAllByRole('gridcell').some((c) => c.textContent === '0')).toBe(false);
+  });
+
+  it('keyboard focus moves to the first row of the new page', async () => {
+    const ref = createRef<DataGridRef<Item>>();
+    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
+    const cell = cellWith('3');
+    fireEvent.mouseDown(cell);
+    fireEvent.mouseUp(cell);
+    fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' });
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('4'));
+    act(() => ref.current!.setPagination({ pageIndex: 1 }));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('25'));
+  });
+});

@@ -48,7 +48,7 @@ import {
   pinColumn as pinColumnInTree,
   type ColumnNode,
 } from './columnTree';
-import { CONFIG_VERSION, sanitizeConfig, type ConfigDefaults } from '../features/persistence/config';
+import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
 import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 import { useViews, type ViewsApi } from '../features/persistence/views';
 import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
@@ -62,7 +62,7 @@ import type { GridLocale } from '../features/i18n/locales/en';
 import { isFilterEmpty } from '../features/filter/filterFns';
 import { useTreeColumns, useTreeModel, type TreeState } from '../features/tree/useTreeData';
 import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
-import type { GridEditingApi, GridHistory, SelectionState } from '../types';
+import type { GridEditingApi, GridHistory, GridPaginationApi, PaginationState, SelectionState } from '../types';
 import type { ColumnFilterValue } from '../features/filter/filterFns';
 import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 import { useCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
@@ -175,8 +175,13 @@ export interface GridActions {
 export interface DataGridInstance<TData extends RowData> {
   /** The underlying TanStack Table instance. */
   table: ReactTable<GridFeatures, TData>;
-  /** The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. */
+  /**
+   * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
+   * `pagination`, only the current page's rows.
+   */
   rows: GridRow<TData>[];
+  /** Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`). */
+  pagination: GridPaginationApi | null;
   /** The current layout. */
   config: GridConfig;
   /** Layout state and actions. Undo and redo are in `history`. */
@@ -327,6 +332,15 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
     }),
     [config.sorting, config.columnFilters, config.globalFilter, activeGrouping],
   );
+  // Pagination: the page goes back to the first one whenever the query changes.
+  const paginated = !!options.pagination && !options.fetchGroups && !dataSource;
+  useWarnOnce(
+    !!options.pagination && !paginated,
+    '[react-gridwise] `pagination` is ignored with `fetchGroups` or `dataSource`, which keep infinite scroll.',
+  );
+  const pageQueryKey = stableStringify(query);
+  const [page, setPage] = useState({ pageIndex: 0, pageSize: options.pageSize ?? 25, key: pageQueryKey });
+  if (paginated && page.key !== pageQueryKey) setPage({ ...page, pageIndex: 0, key: pageQueryKey });
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const expandedRef = useRef(expanded);
   expandedRef.current = expanded;
@@ -648,8 +662,15 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
   });
 
   const rows = table.getRowModel().rows;
-  const rowsRef = useRef(rows);
-  rowsRef.current = rows;
+  const pageRowCount = isServer ? data.totalCount : rows.length;
+  const pageCount = pageRowCount === undefined ? undefined : Math.max(1, Math.ceil(pageRowCount / page.pageSize));
+  // Data that shrank below the current page (or a request past the end) shows the last page.
+  if (paginated && pageCount !== undefined && page.pageIndex > pageCount - 1) setPage({ ...page, pageIndex: pageCount - 1 });
+  const pageIndex = paginated && pageCount !== undefined ? Math.min(page.pageIndex, pageCount - 1) : page.pageIndex;
+  const pageRows = paginated && !isServer ? rows.slice(pageIndex * page.pageSize, (pageIndex + 1) * page.pageSize) : rows;
+  // Selection ranges index into the rendered rows, so on a page they must index into that page.
+  const rowsRef = useRef(pageRows);
+  rowsRef.current = pageRows;
 
   // Data rows, without group rows. When grouped on the client, rows inside collapsed groups count too.
   const grouped = activeGrouping.length > 0;
@@ -1124,9 +1145,48 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
     [treeState],
   );
 
+  const pageCountRef = useRef(pageCount);
+  pageCountRef.current = pageCount;
+  const setPagination = useCallback((next: Partial<PaginationState>) => {
+    setPage((s) => {
+      const pageSize = Math.max(1, next.pageSize ?? s.pageSize);
+      // A new page size starts from the first page, unless a page was asked for too.
+      const wanted = next.pageIndex ?? (pageSize !== s.pageSize ? 0 : s.pageIndex);
+      const count = pageSize === s.pageSize ? pageCountRef.current : undefined;
+      const pageIndex = Math.max(0, count === undefined ? wanted : Math.min(wanted, count - 1));
+      return pageIndex === s.pageIndex && pageSize === s.pageSize ? s : { ...s, pageIndex, pageSize };
+    });
+  }, []);
+  const onPaginationChange = useRef(options.onPaginationChange);
+  onPaginationChange.current = options.onPaginationChange;
+  const lastPage = useRef({ pageIndex, pageSize: page.pageSize });
+  useEffect(() => {
+    if (!paginated) return;
+    const prev = lastPage.current;
+    if (prev.pageIndex === pageIndex && prev.pageSize === page.pageSize) return;
+    lastPage.current = { pageIndex, pageSize: page.pageSize };
+    onPaginationChange.current?.({ pageIndex, pageSize: page.pageSize });
+  }, [paginated, pageIndex, page.pageSize, onPaginationChange]);
+  const pagination = useMemo<GridPaginationApi | null>(
+    () =>
+      paginated
+        ? {
+            pageIndex,
+            pageSize: page.pageSize,
+            pageCount,
+            rowCount: pageRowCount,
+            canPreviousPage: pageIndex > 0,
+            canNextPage: pageCount === undefined ? data.hasNextPage : pageIndex < pageCount - 1,
+            setPagination,
+          }
+        : null,
+    [paginated, pageIndex, page.pageSize, pageCount, pageRowCount, data.hasNextPage, setPagination],
+  );
+
   return {
     table,
-    rows,
+    rows: pageRows,
+    pagination,
     tree: treeApi,
     allRowIds,
     isGroupRow,
