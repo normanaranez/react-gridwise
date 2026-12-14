@@ -74,6 +74,16 @@ function renderServer(api: ReturnType<typeof fakeApi>, extra: Partial<Parameters
 afterEach(() => vi.restoreAllMocks());
 
 describe('server grouping: loading', () => {
+  it('fetchGroups receives pageIndex 0 for a first page, then 1', async () => {
+    const api = fakeApi();
+    let n = 0;
+    api.fetchGroups.mockImplementation(async () => (n++ === 0 ? { groups: [{ key: 'Sales', count: 3 }], nextCursor: 'p2' } : { groups: [{ key: 'Tech', count: 3 }] }));
+    renderServer(api);
+    await waitFor(() => expect(api.fetchGroups).toHaveBeenCalledTimes(2));
+    expect(api.fetchGroups.mock.calls[0]![0]).toMatchObject({ pageIndex: 0 });
+    expect(api.fetchGroups.mock.calls[1]![0]).toMatchObject({ pageIndex: 1, pageParam: 'p2' });
+  });
+
   it('loads the top level with fetchGroups({ groupKeys: [] })', async () => {
     const api = fakeApi();
     renderServer(api);

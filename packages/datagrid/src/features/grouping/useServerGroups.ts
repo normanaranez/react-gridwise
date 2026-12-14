@@ -111,12 +111,13 @@ export function useServerGroups<TData>(options: {
       hasMore: false,
       status: 'loading',
       error: undefined,
+      pages: req.append ? (prev?.pages ?? 0) : 0,
     });
     bump();
 
     const base = {
       pageParam: pageParam ?? undefined,
-      pageIndex: 0,
+      pageIndex: req.append ? (prev?.pages ?? 0) : 0,
       pageSize: size,
       sorting: q.sorting,
       columnFilters: q.columnFilters,
@@ -149,6 +150,7 @@ export function useServerGroups<TData>(options: {
             hasMore: res.nextCursor !== null && res.nextCursor !== undefined,
             status: 'success',
             error: undefined,
+            pages: (before?.pages ?? 0) + 1,
           });
           // The top level only shows once it has groups, so its "more" row never renders to ask for the next page.
           followUp = req.target === 'groups' && !req.path.length && !stateOf(req)!.items.length && stateOf(req)!.hasMore;

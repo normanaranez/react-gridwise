@@ -131,3 +131,68 @@ describe('pagination: styled grid', () => {
     await waitFor(() => expect(document.activeElement?.textContent).toBe('25'));
   });
 });
+
+describe('pagination: server data', () => {
+  type Call = { params: import('../../src').FetchPageParams; resolve: (r: import('../../src').FetchPageResult<Item>) => void };
+  function serverApi(opts: { total?: number } = {}) {
+    const calls: Call[] = [];
+    const fetchPage = vi.fn(
+      (params: import('../../src').FetchPageParams) =>
+        new Promise<import('../../src').FetchPageResult<Item>>((resolve) => calls.push({ params, resolve })),
+    );
+    const respond = (i: number, more = true) =>
+      act(async () => {
+        const from = calls[i]!.params.pageIndex * 25;
+        calls[i]!.resolve({
+          rows: items.slice(from, from + 25),
+          nextCursor: more ? `c${calls[i]!.params.pageIndex + 1}` : null,
+          ...(opts.total === undefined ? {} : { totalCount: opts.total }),
+        });
+      });
+    return { fetchPage, calls, respond };
+  }
+
+  it('server pagination asks fetchPage for the page shown, with its pageIndex', async () => {
+    const api = serverApi({ total: 60 });
+    const { grid } = renderHeadless({ pagination: true, data: undefined, fetchPage: api.fetchPage });
+    expect(api.calls[0]!.params).toMatchObject({ pageIndex: 0, pageParam: undefined, pageSize: 25 });
+    await api.respond(0);
+    expect(grid().pagination).toMatchObject({ pageCount: 3, rowCount: 60, canNextPage: true });
+    act(() => grid().pagination!.setPagination({ pageIndex: 1 }));
+    expect(api.calls[1]!.params).toMatchObject({ pageIndex: 1, pageParam: 'c1' });
+    await api.respond(1);
+    expect(grid().rows).toHaveLength(25);
+    expect(ids(grid())[0]).toBe('r25');
+  });
+
+  it('jumping to the last page passes pageIndex with no known cursor', async () => {
+    const api = serverApi({ total: 60 });
+    const { grid } = renderHeadless({ pagination: true, data: undefined, fetchPage: api.fetchPage });
+    await api.respond(0);
+    act(() => grid().pagination!.setPagination({ pageIndex: 2 }));
+    expect(api.calls.at(-1)!.params).toMatchObject({ pageIndex: 2, pageParam: undefined });
+  });
+
+  it('without totalCount, Next follows nextCursor', async () => {
+    const api = serverApi();
+    const { grid } = renderHeadless({ pagination: true, data: undefined, fetchPage: api.fetchPage });
+    await api.respond(0);
+    expect(grid().pagination).toMatchObject({ pageCount: undefined, canNextPage: true });
+    act(() => grid().pagination!.setPagination({ pageIndex: 1 }));
+    await api.respond(1, false);
+    expect(grid().pagination).toMatchObject({ pageIndex: 1, canNextPage: false, canPreviousPage: true });
+  });
+
+  it('a page response that arrives after a filter change is dropped', async () => {
+    const api = serverApi({ total: 60 });
+    const { grid } = renderHeadless({ pagination: true, data: undefined, fetchPage: api.fetchPage });
+    await api.respond(0);
+    act(() => grid().pagination!.setPagination({ pageIndex: 1 }));
+    act(() => grid().actions.setGlobalFilter('x'));
+    expect(grid().pagination!.pageIndex).toBe(0);
+    const fresh = api.calls.at(-1)!;
+    expect(fresh.params).toMatchObject({ pageIndex: 0, globalFilter: 'x' });
+    await act(async () => api.calls[1]!.resolve({ rows: [items[40]!], nextCursor: null, totalCount: 60 }));
+    expect(ids(grid())).not.toContain('r40');
+  });
+});
