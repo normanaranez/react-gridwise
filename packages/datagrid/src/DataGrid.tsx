@@ -49,6 +49,7 @@ import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
+import { Pager } from './features/pagination/Pager';
 import { Announcer, type AnnouncerHandle } from './components/Announcer';
 import type { EditingInternal } from './features/editing/useCellEditing';
 
@@ -918,8 +919,13 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
             {showSidebar && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} /> : null}
           </div>
           </ColumnDndContext>
+          <Pager />
           <div className="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
-            <span>{footerCount(grid.tree, rows.length, data.totalCount, locale)}</span>
+            <span>
+              {grid.pagination
+                ? locale.rowsCount(grid.pagination.rowCount ?? rows.length, undefined)
+                : footerCount(grid.tree, rows.length, data.totalCount, locale)}
+            </span>
             <span>
               {data.status === 'loadingMore' ? locale.loadingMore : null}
               {grid.selection.count ? ` ${locale.rowsSelected(grid.selection.count)}` : null}

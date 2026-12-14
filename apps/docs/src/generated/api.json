@@ -427,6 +427,12 @@
         "description": "`undefined` for the first page, then the previous page's `nextCursor`."
       },
       {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based number of the page wanted: the page shown with `pagination`, otherwise how many pages have loaded."
+      },
+      {
         "name": "pageSize",
         "type": "number",
         "optional": false,
@@ -542,6 +548,12 @@
         "type": "TCursor | undefined",
         "optional": false,
         "description": "`undefined` for the first page of groups, then the previous page's `nextCursor`."
+      },
+      {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based number of the page of groups wanted: how many pages of this level have loaded."
       },
       {
         "name": "pageSize",
@@ -757,7 +769,7 @@
         "name": "kind",
         "type": "'header' | 'cell'",
         "optional": false,
-        "description": "Which menu is opening. The grid currently calls it for the column header menu (`'header'`)."
+        "description": "Which menu is opening: the column header menu (`'header'`) or the cell menu (`'cell'`, with `cellContextMenu`)."
       },
       {
         "name": "columnId",
@@ -907,6 +919,58 @@
       }
     ]
   },
+  "PaginationState": {
+    "description": "Which page is shown and how many rows a page holds (`pagination`).",
+    "members": [
+      {
+        "name": "pageIndex",
+        "type": "number",
+        "optional": false,
+        "description": "Zero-based page number."
+      },
+      {
+        "name": "pageSize",
+        "type": "number",
+        "optional": false,
+        "description": "Rows per page."
+      }
+    ]
+  },
+  "GridPaginationApi": {
+    "description": "Pagination state and actions, returned by `useDataGrid` as `grid.pagination` (null without `pagination`).",
+    "members": [
+      {
+        "name": "pageCount",
+        "type": "number | undefined",
+        "optional": false,
+        "description": "Number of pages, when known (client data, or `fetchPage` returned `totalCount`)."
+      },
+      {
+        "name": "rowCount",
+        "type": "number | undefined",
+        "optional": false,
+        "description": "Rows across all pages, when known."
+      },
+      {
+        "name": "canPreviousPage",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there is a page before this one."
+      },
+      {
+        "name": "canNextPage",
+        "type": "boolean",
+        "optional": false,
+        "description": "Whether there is a page after this one."
+      },
+      {
+        "name": "setPagination",
+        "type": "(next: Partial<PaginationState>) => void",
+        "optional": false,
+        "description": "Goes to a page and/or changes the page size."
+      }
+    ]
+  },
   "DataGridProps": {
     "description": "Props of `<DataGrid>`. Also the options of `useDataGrid`, minus the display-only ones.",
     "members": [
@@ -950,8 +1014,45 @@
         "name": "pageSize",
         "type": "number",
         "optional": true,
-        "description": "Server data: rows per `fetchPage` request, and groups per `fetchGroups` request.",
-        "defaultValue": "100"
+        "description": "Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page.",
+        "defaultValue": "100 (25 with `pagination`)"
+      },
+      {
+        "name": "pagination",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with\n`data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`."
+      },
+      {
+        "name": "pageSizeOptions",
+        "type": "number[]",
+        "optional": true,
+        "description": "Page sizes offered in the pager.",
+        "defaultValue": "[10, 25, 50, 100]"
+      },
+      {
+        "name": "onPaginationChange",
+        "type": "(state: PaginationState) => void",
+        "optional": true,
+        "description": "Called when the page or the page size changes."
+      },
+      {
+        "name": "pinnedTopRows",
+        "type": "TData[]",
+        "optional": true,
+        "description": "Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected,\nedited or exported."
+      },
+      {
+        "name": "pinnedBottomRows",
+        "type": "TData[]",
+        "optional": true,
+        "description": "Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`."
+      },
+      {
+        "name": "cellContextMenu",
+        "type": "boolean",
+        "optional": true,
+        "description": "Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu.\nExtend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu."
       },
       {
         "name": "loadMoreThreshold",
@@ -1523,6 +1624,12 @@
         "description": "Fits columns to their content. Default: every resizable column."
       },
       {
+        "name": "setPagination",
+        "type": "(next: Partial<PaginationState>) => void",
+        "optional": false,
+        "description": "Pagination: goes to a page and/or changes the page size."
+      },
+      {
         "name": "scrollToRow",
         "type": "(index: number) => void",
         "optional": false,
@@ -2088,7 +2195,13 @@
         "name": "rows",
         "type": "GridRow<TData>[]",
         "optional": false,
-        "description": "The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out."
+        "description": "The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With\n`pagination`, only the current page's rows."
+      },
+      {
+        "name": "pagination",
+        "type": "GridPaginationApi | null",
+        "optional": false,
+        "description": "Pagination state and actions, or null without `pagination` (or with `fetchGroups` / `dataSource`)."
       },
       {
         "name": "config",
@@ -3006,6 +3119,72 @@
         "type": "string",
         "optional": false,
         "description": "Shown when a server group's rows or subgroups fail to load."
+      },
+      {
+        "name": "copy",
+        "type": "string",
+        "optional": false,
+        "description": "Cell menu: copies the cell, or the selected range around it."
+      },
+      {
+        "name": "copyWithHeaders",
+        "type": "string",
+        "optional": false,
+        "description": "Cell menu: copies with the column headers as the first line."
+      },
+      {
+        "name": "filterByValue",
+        "type": "(value: string) => string",
+        "optional": false,
+        "description": "Cell menu: filters the column to this cell's value."
+      },
+      {
+        "name": "pagination",
+        "type": "string",
+        "optional": false,
+        "description": "Accessible name of the pager."
+      },
+      {
+        "name": "rowsPerPage",
+        "type": "string",
+        "optional": false,
+        "description": "Label of the page-size choice in the pager."
+      },
+      {
+        "name": "firstPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "previousPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "nextPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "lastPage",
+        "type": "string",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "pageStatus",
+        "type": "(page: number, pageCount?: number) => string",
+        "optional": false,
+        "description": "\"Page 3 of 12\"; without a page count, \"Page 3\"."
+      },
+      {
+        "name": "pageRange",
+        "type": "(from: number, to: number, total?: number) => string",
+        "optional": false,
+        "description": "\"51–75 of 300\"; without a total, \"51–75\"."
       },
       {
         "name": "serverCursorStuck",

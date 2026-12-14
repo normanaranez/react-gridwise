@@ -196,3 +196,73 @@ describe('pagination: server data', () => {
     expect(ids(grid())).not.toContain('r40');
   });
 });
+
+describe('pagination: pager bar', () => {
+  const renderGrid = (extra: Partial<import('../../src').DataGridProps<Item>> = {}) =>
+    render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination {...extra} />);
+  const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
+  const firstN = () => screen.getAllByRole('gridcell').find((c) => c.getAttribute('data-col-id') === 'n')!.textContent;
+
+  it('the pager shows the range, the page and the rows-per-page choice', () => {
+    renderGrid();
+    expect(pager().textContent).toContain('1–25 of 60');
+    expect(pager().textContent).toContain('Page 1 of 3');
+    const select = screen.getByRole('combobox', { name: 'Rows per page' });
+    expect(Array.from((select as HTMLSelectElement).options).map((o) => o.value)).toEqual(['10', '25', '50', '100']);
+  });
+
+  it('Next, Previous, First and Last move between pages and disable at the ends', () => {
+    renderGrid();
+    const btn = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+    expect(btn('First page').disabled).toBe(true);
+    expect(btn('Previous page').disabled).toBe(true);
+    fireEvent.click(btn('Next page'));
+    expect(firstN()).toBe('25');
+    fireEvent.click(btn('Last page'));
+    expect(firstN()).toBe('50');
+    expect(btn('Next page').disabled).toBe(true);
+    expect(btn('Last page').disabled).toBe(true);
+    fireEvent.click(btn('Previous page'));
+    expect(firstN()).toBe('25');
+    fireEvent.click(btn('First page'));
+    expect(firstN()).toBe('0');
+  });
+
+  it('Last is hidden when the page count is unknown', async () => {
+    render(
+      <DataGrid<Item>
+        columns={columns}
+        fetchPage={async () => ({ rows: items.slice(0, 25), nextCursor: 'x' })}
+        getRowId={(r) => r.id}
+        height={400}
+        pagination
+      />,
+    );
+    await waitFor(() => expect(pager().textContent).toContain('Page 1'));
+    expect(pager().textContent).not.toContain('Page 1 of');
+    expect(screen.queryByRole('button', { name: 'Last page' })).toBeNull();
+  });
+
+  it('changing rows per page shows the new size from the first page', () => {
+    renderGrid({ pageSizeOptions: [10, 30] });
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Rows per page' }), { target: { value: '30' } });
+    expect(pager().textContent).toContain('1–30 of 60');
+    expect(firstN()).toBe('0');
+  });
+
+  it('the status footer counts every row, not just the page', () => {
+    renderGrid();
+    expect(screen.getByText('60 rows')).toBeInTheDocument();
+  });
+
+  it('classNames.pager styles the pager', () => {
+    renderGrid({ classNames: { pager: 'my-pager' } });
+    expect(pager().className).toContain('my-pager');
+  });
+
+  it('without pagination there is no pager', () => {
+    render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+  });
+});

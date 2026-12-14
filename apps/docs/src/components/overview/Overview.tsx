@@ -18,6 +18,7 @@ const FEATURES: { title: string; items: { to: string; name: string; text: string
     items: [
       { to: '/features/virtualization', name: 'Virtualization', text: 'Only visible rows and columns are rendered.' },
       { to: '/features/infinite-scroll', name: 'Infinite scroll', text: 'Load pages from any API, with React Query support.' },
+      { to: '/features/pagination', name: 'Pagination', text: 'Page buttons and page sizes, for client or server data.' },
       { to: '/features/tree-data', name: 'Tree data', text: 'Folders, org charts and other nested rows.' },
       { to: '/features/export', name: 'Export', text: 'CSV and Excel, with grouped headers.' },
     ],
