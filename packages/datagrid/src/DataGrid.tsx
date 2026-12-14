@@ -24,6 +24,7 @@ import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Toolbar } from './components/Toolbar/Toolbar';
+import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
@@ -102,7 +103,9 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     sidebar,
     height = 480,
   } = props;
-  const sidebarEnabled = sidebar?.enabled ?? true;
+  const sidebarTabs = resolveSidebarTabs(sidebar);
+  // With every tab off there is nothing to show, so there is no sidebar or toggle.
+  const sidebarEnabled = (sidebar?.enabled ?? true) && sidebarTabs.length > 0;
   const isRtl = props.dir === 'rtl';
 
   /* ------------------------------ grid model ----------------------------- */
@@ -912,7 +915,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const moreThanLoaded = data.hasNextPage || (data.totalCount !== undefined && data.totalCount > rows.length);
 
   const defaultToolbar = showToolbar ? (
-    <Toolbar controls={props.toolbarControls} sidebarEnabled={sidebarEnabled} viewsEnabled={!!props.storage || !!props.views?.length || (sidebar?.tabs?.includes('views') ?? false)} />
+    <Toolbar controls={props.toolbarControls} sidebarEnabled={sidebarEnabled} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs.includes('views')} />
   ) : null;
 
   return (
@@ -948,7 +951,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
             </div>
           ) : null}
           <div className="flex min-h-0 flex-1">
-            {showSidebar && sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} /> : null}
+            {showSidebar && sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} /> : null}
             <div
               ref={scrollRef}
               role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
@@ -1007,7 +1010,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
                 <FooterTotals />
               ) : null}
             </div>
-            {showSidebar && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} /> : null}
+            {showSidebar && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} /> : null}
           </div>
           </ColumnDndContext>
           <Pager />

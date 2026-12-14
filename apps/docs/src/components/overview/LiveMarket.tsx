@@ -3,7 +3,7 @@ import { DataGrid, type GridColumnDef, type GridRow, type ThemeOverrides } from 
 import { gridwiseTheme } from '../../brand/gridTheme';
 import { useDocsSettings } from '../DocsSettings';
 import { CELLS_PER_CHANGE, createQuotes, tick, type Quote } from './market';
-import { allToolbarControls } from '../../examples/toolbar';
+import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 
 const ROW_OPTIONS = [1_000, 10_000, 100_000] as const;
 /** Row changes per second. Each changed row updates 6 cells. */
@@ -262,6 +262,7 @@ export function LiveMarket() {
       </div>
       <DataGrid
         toolbarControls={allToolbarControls}
+        sidebar={allSidebarTabs}
         columns={columns}
         data={quotes}
         getRowId={(q) => q.id}

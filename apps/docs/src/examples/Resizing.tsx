@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { DataGrid, type DataGridRef } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(300);
 
@@ -19,7 +19,7 @@ export default function Resizing() {
       >
         Autosize all columns
       </button>
-      <DataGrid ref={grid} columns={groupedPersonColumns} data={data} getRowId={(r) => r.id} height={400} toolbarControls={allToolbarControls} />
+      <DataGrid ref={grid} columns={groupedPersonColumns} data={data} getRowId={(r) => r.id} height={400} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />
     </div>
   );
 }

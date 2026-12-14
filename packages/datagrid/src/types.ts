@@ -548,9 +548,15 @@ export interface SidebarOptions {
   enabled?: boolean;
   /** Which side of the grid the sidebar opens on. @default 'right' */
   position?: 'left' | 'right';
-  /** Which tabs to show, in order. @default ['columns', 'filters', 'views'] */
+  /** Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out. */
+  columns?: boolean;
+  /** Shows the Filters tab. Default: off, unless `tabs` lists it. */
+  filters?: boolean;
+  /** Shows the Views tab (saved views). Default: off, unless `tabs` lists it. */
+  views?: boolean;
+  /** The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. With only one tab, the tab strip is hidden; with none, there is no sidebar. @default ['columns', 'filters', 'views'] */
   tabs?: SidebarTab[];
-  /** The tab shown first. Default: the first of `tabs`. */
+  /** The tab shown first. Default: the first tab shown. */
   defaultTab?: SidebarTab;
 }
 
@@ -717,7 +723,7 @@ export interface DataGridProps<TData extends RowData> {
   floatingFilters?: boolean;
   /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
   showToolbar?: boolean;
-  /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and `sidebar.tabs`. @default { search: true } */
+  /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */
   toolbarControls?: ToolbarControls;
 
   /** Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. */

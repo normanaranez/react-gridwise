@@ -165,7 +165,7 @@ describe('getFilterOptions context stays current', () => {
         dataSource={{ rows: data, hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined }}
         getRowId={(r) => r.id}
         getFilterOptions={getFilterOptions}
-        sidebar={{ defaultTab: 'filters' }}
+        sidebar={{ filters: true, defaultTab: 'filters' }}
         initialConfig={{ sidebarOpen: true }}
       />,
     );

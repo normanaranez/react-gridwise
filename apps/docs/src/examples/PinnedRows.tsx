@@ -1,7 +1,7 @@
 import { DataGrid } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(300);
 const blank: Person = { ...data[0]!, id: '', firstName: '', lastName: '', email: '', title: '', city: '', country: '', department: '' };
@@ -18,5 +18,5 @@ const totals: Person = {
 };
 
 export default function PinnedRows() {
-  return <DataGrid columns={personColumns} data={data} getRowId={(r) => r.id} height={460} pinnedTopRows={[you]} pinnedBottomRows={[totals]} toolbarControls={allToolbarControls} />;
+  return <DataGrid columns={personColumns} data={data} getRowId={(r) => r.id} height={460} pinnedTopRows={[you]} pinnedBottomRows={[totals]} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
 }

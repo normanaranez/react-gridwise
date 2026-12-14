@@ -1,4 +1,4 @@
-import type { ToolbarControls } from '@gridwise/react';
+import type { SidebarOptions, ToolbarControls } from '@gridwise/react';
 
 // The grid shows only search by default; the docs turn every toolbar control on.
 export const allToolbarControls: ToolbarControls = {
@@ -9,3 +9,6 @@ export const allToolbarControls: ToolbarControls = {
   shortcuts: true,
   sidebarToggle: true,
 };
+
+// The sidebar shows only Columns by default; the docs turn every tab on.
+export const allSidebarTabs: SidebarOptions = { columns: true, filters: true, views: true };

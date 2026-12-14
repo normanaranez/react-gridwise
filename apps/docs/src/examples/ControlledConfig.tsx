@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DataGrid, type GridConfig } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(300);
 
@@ -15,6 +15,7 @@ export default function ControlledConfig() {
     <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
       <DataGrid
         toolbarControls={allToolbarControls}
+        sidebar={allSidebarTabs}
         columns={personColumns}
         data={data}
         getRowId={(r) => r.id}

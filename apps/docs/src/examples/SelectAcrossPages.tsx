@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DataGrid, type SelectionState } from '@gridwise/react';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 // "Select all" on an infinite grid selects every row on the server, not only the
 // loaded ones. The selection is stored as "all, except these ids".
@@ -12,6 +12,7 @@ export default function SelectAcrossPages() {
     <div>
       <DataGrid
         toolbarControls={allToolbarControls}
+        sidebar={allSidebarTabs}
         columns={personColumns}
         fetchPage={fetchPeople}
         getRowId={(r) => r.id}

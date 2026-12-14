@@ -20,6 +20,7 @@ export default function ToolbarControls() {
         shortcuts: true,
         sidebarToggle: true,
       }}
+      sidebar={{ columns: true, filters: true, views: true }}
     />
   );
 }

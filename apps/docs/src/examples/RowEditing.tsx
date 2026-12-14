@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/react';
 import { people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const STATUSES = [
   { label: 'Active', value: 'active' },
@@ -39,7 +39,7 @@ export default function RowEditing() {
 
   return (
     <div style={{ display: 'grid', gap: 8 }}>
-      <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={380} editMode="row" onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} />
+      <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={380} editMode="row" onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />
       <p style={{ margin: 0, fontSize: 13 }} aria-live="polite">
         {last ? `Last saved row: ${last}` : 'Edit a row and press Enter to save it.'}
       </p>

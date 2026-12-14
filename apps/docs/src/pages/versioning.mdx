@@ -27,6 +27,16 @@ npm install @gridwise/react
 
 Then replace `@normanaranez/react-gridwise` with `@gridwise/react` in your imports, including `/headless`, `/react-query` and `/styles.css`. The old package keeps working at 1.3.0 but gets no more releases.
 
+## Upgrading to 3.0
+
+The sidebar now shows only the **Columns** tab, without a tab strip. Turn the **Filters** and **Views** tabs back on with the new flags:
+
+```tsx
+<DataGrid sidebar={{ filters: true, views: true }} />
+```
+
+If you already pass `sidebar.tabs`, nothing changes: a tab listed there stays on. A `defaultTab` that isn't shown falls back to the first tab.
+
 ## Upgrading to 2.0
 
 The toolbar now shows only the search box. The undo/redo buttons, density picker, export button, shortcuts button and sidebar toggle are off until you turn them on with the new [`toolbarControls`](/features/toolbar) prop. To keep the 1.x toolbar:

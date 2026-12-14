@@ -2,7 +2,7 @@ import { DataGrid } from '@gridwise/react';
 import { useGridInfiniteQuery } from '@gridwise/react/react-query';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 // With React Query the pages live in the query cache: leave the page and come
 // back, and the rows are still there.
@@ -13,5 +13,5 @@ export default function InfiniteReactQuery() {
     pageSize: 100,
     staleTime: 60_000,
   });
-  return <DataGrid columns={personColumns} dataSource={dataSource} {...gridProps} getRowId={(r) => r.id} height={460} toolbarControls={allToolbarControls} />;
+  return <DataGrid columns={personColumns} dataSource={dataSource} {...gridProps} getRowId={(r) => r.id} height={460} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
 }

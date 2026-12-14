@@ -1,7 +1,7 @@
 import { DataGrid, localStorageAdapter } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { fetchAllPeople, fetchPeople, getFilterOptions } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const storage = localStorageAdapter('docs');
 
@@ -11,6 +11,7 @@ export default function KitchenSink() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       aria-label="Employees"
       columns={groupedPersonColumns}
       fetchPage={fetchPeople}
