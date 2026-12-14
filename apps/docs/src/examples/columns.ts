@@ -1,4 +1,4 @@
-import type { GridColumnDef } from '@normanaranez/react-gridwise';
+import type { GridColumnDef } from '@gridwise/react';
 import { currency, type Person } from './mockApi';
 
 const usd = currency();

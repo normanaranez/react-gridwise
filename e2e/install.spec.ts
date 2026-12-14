@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PKG = '@normanaranez/react-gridwise';
+const PKG = '@gridwise/react';
 
 test('install tabs show npm, pnpm, yarn and bun commands and copy the chosen one', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

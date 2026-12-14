@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { DataGrid, type GridColumnDef, type ThemeOverrides } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridColumnDef, type ThemeOverrides } from '@gridwise/react';
 import { people, type Person } from '../../examples/mockApi';
 import { useDocsSettings } from '../DocsSettings';
 

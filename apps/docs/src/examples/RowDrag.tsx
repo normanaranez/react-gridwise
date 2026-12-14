@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataGrid, type GridColumnDef, type RowDropEvent } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/react';
 
 interface Item {
   id: string;

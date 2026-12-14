@@ -16,9 +16,9 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "paths": {
-      "@normanaranez/react-gridwise": ["../../packages/datagrid/src/index.ts"],
-      "@normanaranez/react-gridwise/headless": ["../../packages/datagrid/src/headless.ts"],
-      "@normanaranez/react-gridwise/react-query": ["../../packages/datagrid/src/reactQuery.ts"]
+      "@gridwise/react": ["../../packages/datagrid/src/index.ts"],
+      "@gridwise/react/headless": ["../../packages/datagrid/src/headless.ts"],
+      "@gridwise/react/react-query": ["../../packages/datagrid/src/reactQuery.ts"]
     },
     "strict": true,
 

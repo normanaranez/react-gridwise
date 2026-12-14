@@ -1,5 +1,5 @@
-import { DataGrid, type GridColumnDef } from '@normanaranez/react-gridwise';
-import '@normanaranez/react-gridwise/styles.css';
+import { DataGrid, type GridColumnDef } from '@gridwise/react';
+import '@gridwise/react/styles.css';
 
 type Employee = {
   id: string;

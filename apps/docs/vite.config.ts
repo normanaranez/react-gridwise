@@ -36,10 +36,10 @@ export default defineConfig({
   ],
   resolve: {
     alias: [
-      { find: /^@normanaranez\/react-gridwise\/headless$/, replacement: lib('headless.ts') },
-      { find: /^@normanaranez\/react-gridwise\/react-query$/, replacement: lib('reactQuery.ts') },
-      { find: /^@normanaranez\/react-gridwise\/styles\.css$/, replacement: lib('styles.css') },
-      { find: /^@normanaranez\/react-gridwise$/, replacement: lib('index.ts') },
+      { find: /^@gridwise\/react\/headless$/, replacement: lib('headless.ts') },
+      { find: /^@gridwise\/react\/react-query$/, replacement: lib('reactQuery.ts') },
+      { find: /^@gridwise\/react\/styles\.css$/, replacement: lib('styles.css') },
+      { find: /^@gridwise\/react$/, replacement: lib('index.ts') },
     ],
   },
 })

@@ -1,6 +1,6 @@
 # Contributing to GridWise
 
-Thanks for your interest in improving `@normanaranez/react-gridwise`! This guide covers how to set up the
+Thanks for your interest in improving `@gridwise/react`! This guide covers how to set up the
 repo, the checks your change needs to pass, and how we handle releases and API changes.
 
 By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
@@ -51,17 +51,17 @@ Run from the repository root:
 Package-specific commands use filters, e.g.:
 
 ```sh
-pnpm --filter @normanaranez/react-gridwise test:watch   # Vitest in watch mode
-pnpm --filter @normanaranez/react-gridwise build        # build only the library
+pnpm --filter @gridwise/react test:watch   # Vitest in watch mode
+pnpm --filter @gridwise/react build        # build only the library
 pnpm --filter repro-template dev               # run the reproduction template
 ```
 
 ## Project layout
 
 ```
-packages/datagrid/        the published library (@normanaranez/react-gridwise)
+packages/datagrid/        the published library (@gridwise/react)
   src/index.ts            main entry: DataGrid, themes, locales, storage adapters, public types
-  src/headless.ts         headless entry (@normanaranez/react-gridwise/headless)
+  src/headless.ts         headless entry (@gridwise/react/headless)
   src/types.ts            public props and types — changes here are public API changes
   src/DataGrid.tsx        the styled component
   src/core/               useDataGrid, column tree, TanStack Table features
@@ -108,7 +108,7 @@ CI runs the same checks plus a full build on every PR.
 ## Changesets
 
 We use [Changesets](https://github.com/changesets/changesets) to version the package and write the
-changelog. If your PR changes anything a user of `@normanaranez/react-gridwise` could notice — a fix, a new
+changelog. If your PR changes anything a user of `@gridwise/react` could notice — a fix, a new
 feature, a new prop, a style change — add a changeset:
 
 ```sh
@@ -144,8 +144,8 @@ from changesets, not commit messages.
 
 ## Proposing public API changes
 
-The public API is everything exported from `@normanaranez/react-gridwise` and
-`@normanaranez/react-gridwise/headless`, including:
+The public API is everything exported from `@gridwise/react` and
+`@gridwise/react/headless`, including:
 
 - `DataGridProps`, column `meta` options, `DataGridRef` methods and all exported types
   (`packages/datagrid/src/types.ts`);

@@ -1,4 +1,4 @@
-import { DataGrid, type GridLocale } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridLocale } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 

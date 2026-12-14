@@ -4,7 +4,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 ## The project
 
-`@normanaranez/react-gridwise`: an AG Grid-style React data grid built on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4. pnpm monorepo.
+`@gridwise/react`: an AG Grid-style React data grid built on TanStack Table v9, TanStack Virtual, dnd-kit and Tailwind v4. pnpm monorepo.
 
 | Path | What |
 | --- | --- |
@@ -20,7 +20,7 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
 | `docs/superpowers/{specs,plans}/` | Design specs and implementation plans, one pair per feature |
 
-Naming: the product is **GridWise** (docs header, page titles, prose); the npm package is `@normanaranez/react-gridwise`; the React component stays `<DataGrid>` (public API).
+Naming: the product is **GridWise** (docs header, page titles, prose); the npm package is `@gridwise/react`; the React component stays `<DataGrid>` (public API).
 
 Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`.
 
@@ -42,17 +42,17 @@ Run from the repo root unless noted.
 | Command | When |
 | --- | --- |
 | `pnpm dev` | Docs site with the live library at http://localhost:5173. Use it to try a change by hand |
-| `pnpm --filter @normanaranez/react-gridwise exec vitest run [file]` | Library tests (fast, ~4 s); pass a file while iterating |
-| `pnpm --filter @normanaranez/react-gridwise test:watch` | Watch mode |
+| `pnpm --filter @gridwise/react exec vitest run [file]` | Library tests (fast, ~4 s); pass a file while iterating |
+| `pnpm --filter @gridwise/react test:watch` | Watch mode |
 | `pnpm typecheck` | **Root**, not just the package: the docs tsconfig is stricter (unused locals) and also checks the library source |
 | `pnpm lint` | oxlint. Two `only-export-components` warnings in `apps/docs/src/components` already exist; add no new ones |
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs (docs `build` regenerates `apps/docs/src/generated/api.json` from `types.ts`, so commit it) |
-| `pnpm --filter @normanaranez/react-gridwise size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 125 kB, headless 45 kB, styles 4 kB) |
+| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 125 kB, headless 45 kB, styles 4 kB) |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
-The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @normanaranez/react-gridwise size` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @gridwise/react size` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
 
 ## Testing standards
 
@@ -143,6 +143,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: The live region (`Announcer`) renders only when something announces (editable columns, `rowDrag`). A new feature that announces must make sure it's rendered, or its messages vanish silently.
 - 2026-12-14: A control inside a cell that handles its own keys (the row-drag grip) must be skipped in `useGridHotkeys`' `run` by target (`[data-dg-drag-handle]`), or Space and the arrows also select rows and move focus.
 - 2026-12-14: `page.mouse` works in viewport coordinates: for an example below the fold, `scrollIntoViewIfNeeded` the grid *and* the row before dragging, or the mouse lands on nothing and the test fails with no drag at all.
+- 2026-12-14: Moved `@normanaranez/react-gridwise` to `@gridwise/react` (npm org `gridwise`) so `@gridwise/vue` and `@gridwise/svelte` can follow. The old package stops at 1.3.0 (deprecate it with `npm deprecate`). The GitHub repo and docs URL did not change: replace only the package name, never `normanaranez/react-gridwise` in URLs.
 - Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
 - Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
 - Earlier: `pkill` patterns can match and kill the shell running them. Stop processes by PID.

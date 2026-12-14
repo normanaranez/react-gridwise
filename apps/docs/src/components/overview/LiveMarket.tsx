@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { DataGrid, type GridColumnDef, type GridRow, type ThemeOverrides } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridColumnDef, type GridRow, type ThemeOverrides } from '@gridwise/react';
 import { gridwiseTheme } from '../../brand/gridTheme';
 import { useDocsSettings } from '../DocsSettings';
 import { CELLS_PER_CHANGE, createQuotes, tick, type Quote } from './market';

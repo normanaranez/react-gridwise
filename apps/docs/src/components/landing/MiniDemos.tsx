@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DataGrid, themes, type GridColumnDef, type ThemeName } from '@normanaranez/react-gridwise';
+import { DataGrid, themes, type GridColumnDef, type ThemeName } from '@gridwise/react';
 import { currency, people, type Person } from '../../examples/mockApi';
 import { gridThemeFor, type DocsThemeName } from '../../brand/gridTheme';
 import { ExampleFrame, useDocsSettings } from '../DocsSettings';

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DataGrid, type DataGridRef, type GridColumnDef } from '@normanaranez/react-gridwise';
+import { DataGrid, type DataGridRef, type GridColumnDef } from '@gridwise/react';
 import { ExampleFrame } from '../DocsSettings';
 import { Reveal } from './Reveal';
 

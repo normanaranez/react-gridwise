@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { DataGrid, type GridColumnDef, type DataGridRef } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridColumnDef, type DataGridRef } from '@gridwise/react';
 
 interface FileRow {
   id: string;

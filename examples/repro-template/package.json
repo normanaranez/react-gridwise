@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@normanaranez/react-gridwise": "workspace:*",
+    "@gridwise/react": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

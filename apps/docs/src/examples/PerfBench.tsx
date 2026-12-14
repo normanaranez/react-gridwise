@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DataGrid, type DataGridRef } from '@normanaranez/react-gridwise';
+import { DataGrid, type DataGridRef } from '@gridwise/react';
 import { allPeople, type Person } from './mockApi';
 import { personColumns } from './columns';
 

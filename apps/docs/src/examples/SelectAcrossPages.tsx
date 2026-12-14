@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataGrid, type SelectionState } from '@normanaranez/react-gridwise';
+import { DataGrid, type SelectionState } from '@gridwise/react';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
 

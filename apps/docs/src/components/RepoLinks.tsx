@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const NPM_PACKAGE = '@normanaranez/react-gridwise';
+export const NPM_PACKAGE = '@gridwise/react';
 /** Earlier name of the package; its downloads still count towards the total. */
 const FORMER_PACKAGES = ['@normanaranez/react-datagrid'];
 export const GITHUB_REPO = 'normanaranez/react-gridwise';

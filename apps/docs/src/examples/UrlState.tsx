@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { DataGrid, type GridConfig } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridConfig } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 
