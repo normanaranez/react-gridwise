@@ -27,11 +27,6 @@ An AG Grid-style data grid for React, built on [TanStack Table](https://tanstack
 [Theming](https://normanaranez.github.io/react-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/react-gridwise/playground)
 
-> **Moved:** this package was published as `@normanaranez/react-gridwise` up to 1.3.0 (and as
-> `@normanaranez/react-datagrid` up to 0.2.0). To switch, run
-> `npm uninstall @normanaranez/react-gridwise && npm install @gridwise/react` and change your imports.
-> The API is the same.
-
 > **Status:** stable (1.0). Follows semantic versioning: only a major release breaks the API. See [Versioning & Upgrading](https://normanaranez.github.io/react-gridwise/versioning) and the [changelog](https://normanaranez.github.io/react-gridwise/changelog).
 
 <picture>
