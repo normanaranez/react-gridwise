@@ -71,6 +71,8 @@ export interface RangeContext<TData extends RowData> {
   /** The selected range when more than one cell is selected, else null. */
   bounds: CellSelectionBounds | null;
   focused: { rowIndex: number; columnIndex: number } | null;
+  /** Index of the first row on screen (client pagination: rows before it are on earlier pages). */
+  firstRowIndex?: number;
 }
 
 /** The layout (config) history, so edits and layout changes share one undo timeline. */
@@ -657,7 +659,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
         if (!row || !from || !columnId || !fromColumnId) continue;
         const a = argsRef.current;
         // A group row's cells show aggregates, not values to copy.
-        if (!isEditable(row, columnId) || a.isGroupRow(from) || a.isServerNode(from.original)) {
+        const fromMeta = a.getColumnInfo(fromColumnId)?.meta ?? {};
+        // Fillers have no value, and a tree parent's aggregated cell shows its children's total: neither is a source.
+        const notSource = a.isFiller(from.original) || (from.subRows.length > 0 && fromMeta.aggregation !== undefined);
+        if (!isEditable(row, columnId) || a.isGroupRow(from) || a.isServerNode(from.original) || notSource) {
           skipped++;
           continue;
         }
@@ -702,7 +707,8 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
       return fill({ ...ctx.bounds, maxRowIndex: ctx.bounds.minRowIndex }, ctx.bounds);
     }
     const f = ctx.focused;
-    if (!f || f.rowIndex === 0) return null;
+    // The row above must be on screen: never copy from an earlier page.
+    if (!f || f.rowIndex <= (ctx.firstRowIndex ?? 0)) return null;
     const above = { minRowIndex: f.rowIndex - 1, maxRowIndex: f.rowIndex - 1, minColumnIndex: f.columnIndex, maxColumnIndex: f.columnIndex };
     return fill(above, { ...above, maxRowIndex: f.rowIndex });
   }, [fill]);

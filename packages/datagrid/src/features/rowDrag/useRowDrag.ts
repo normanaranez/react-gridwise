@@ -57,7 +57,13 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
       expandedWithChildren: r.getIsExpanded() && r.subRows.length > 0,
       droppable: latest.current.isDroppable(r),
     }));
-  const rowById = (id: string) => latest.current.rows.find((r) => r.id === id);
+  // Rows by id, rebuilt when the rows change: lookups run for every drop position, so they must be O(1).
+  const byId = useRef<{ rows: GridRow<TData>[]; map: Map<string, GridRow<TData>> } | null>(null);
+  const rowById = (id: string) => {
+    const rows = latest.current.rows;
+    if (byId.current?.rows !== rows) byId.current = { rows, map: new Map(rows.map((r) => [r.id, r])) };
+    return byId.current.map.get(id);
+  };
   const eventFor = (rowId: string, target: DropTarget): RowDropEvent<TData> | null => {
     const row = rowById(rowId);
     const targetRow = rowById(target.rowId);
@@ -114,9 +120,15 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
     const onKey = (e: KeyboardEvent) => {
       const s = stateRef.current;
       if (!s) return;
+      // Keys typed outside the grid (focus moved away) are not the drag's.
+      const scroll = latest.current.scrollRef.current;
+      const target = e.target as Node | null;
+      if (target && target !== document.body && scroll && !scroll.contains(target)) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
+        // A pointer drag ends here too: the mouse up that follows drops nothing.
+        pointer.current = null;
         cancel(s);
         if (s.mode === 'keyboard') latest.current.refocus(s.rowId);
         return;
@@ -145,8 +157,24 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
         e.stopPropagation();
       }
     };
+    // A keyboard drag ends when the user clicks anywhere or focus leaves the grid.
+    const onPointerDown = () => {
+      const s = stateRef.current;
+      if (s?.mode === 'keyboard') cancel(s);
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      const s = stateRef.current;
+      const scroll = latest.current.scrollRef.current;
+      if (s?.mode === 'keyboard' && scroll && !scroll.contains(e.target as Node)) cancel(s);
+    };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
   }, [state !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------------------------- pointer ------------------------------ */

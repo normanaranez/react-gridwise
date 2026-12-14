@@ -915,7 +915,13 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
       const f = table.getFocusedCell();
       const rowIndex = f ? rows.findIndex((r) => r.id === f.row.id) : -1;
       const columnIndex = f ? columnIds.indexOf(f.column.id) : -1;
-      return { rows, columnIds, bounds, focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null };
+      return {
+        rows,
+        columnIds,
+        bounds,
+        focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,
+        firstRowIndex: paginated && !isServer ? pageIndex * page.pageSize : 0,
+      };
     },
   });
   clearEditRedo.current = editing.clearRedo;

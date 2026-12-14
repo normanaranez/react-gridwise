@@ -194,10 +194,63 @@ describe('fill handle', () => {
     expect(edits.every((e) => /^[a-d]\./.test(e))).toBe(true);
   });
 
+  test('Mod+D on the first row of a page does not copy from the page before', async () => {
+    const { onCellsEdit } = renderGrid({ pagination: true, pageSize: 2 } as Partial<DataGridProps<Item>>);
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    await waitFor(() => expect(cellEl('c', 'price')).toBeTruthy());
+    focusCell(cellEl('c', 'price'));
+    fireEvent.keyDown(gridEl(), { key: 'd', ctrlKey: true });
+    await flush();
+    expect(onCellsEdit).not.toHaveBeenCalled();
+  });
+
   test('no handle while a cell is being edited', () => {
     renderGrid();
     focusCell(cellEl('a', 'name'));
     fireEvent.keyDown(gridEl(), { key: 'Enter' });
     expect(handle()).toBeNull();
+  });
+});
+
+describe('fill handle with tree data', () => {
+  interface File {
+    path: string[];
+    size: number;
+  }
+  const files: File[] = [
+    { path: ['Docs', 'x'], size: 10 },
+    { path: ['Docs', 'y'], size: 20 },
+  ];
+  const fileColumns: GridColumnDef<File>[] = [{ accessorKey: 'size', header: 'Size', meta: { dataType: 'number', editable: true, aggregation: 'sum' } }];
+
+  test('an auto-created parent or an aggregated parent is not a fill source', async () => {
+    const onCellsEdit = vi.fn<(edits: CellEditParams<File>[]) => void>();
+    render(
+      <DataGrid<File>
+        columns={fileColumns}
+        data={files}
+        getRowId={(r) => r.path.join('/')}
+        treeData={{ getDataPath: (r) => r.path, defaultExpanded: -1 }}
+        height={400}
+        fillHandle
+        onCellsEdit={onCellsEdit}
+      />,
+    );
+    const parent = await waitFor(() => {
+      const row = [...document.querySelectorAll<HTMLElement>('[data-row-id]')].find((r) => r.getAttribute('aria-level') === '1')!;
+      expect(row).toBeTruthy();
+      return row;
+    });
+    const cell = parent.querySelector<HTMLElement>('[data-col-id="size"]')!;
+    fireEvent.mouseDown(cell);
+    fireEvent.mouseUp(cell);
+    const handleEl = handle();
+    if (handleEl) {
+      fireEvent.mouseDown(handleEl, { button: 0 });
+      fireEvent.mouseEnter(document.querySelector<HTMLElement>('[data-row-id="Docs/y"] [data-col-id="size"]')!);
+      fireEvent.mouseUp(document);
+    }
+    await flush();
+    expect(onCellsEdit).not.toHaveBeenCalled();
   });
 });

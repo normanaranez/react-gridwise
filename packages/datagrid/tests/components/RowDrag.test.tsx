@@ -168,6 +168,62 @@ describe('row drag', () => {
   });
 });
 
+describe('row drag: review fixes', () => {
+  test('Escape cancels a pointer drag even when the mouse moves before release', () => {
+    const { onRowDrop } = renderGrid();
+    const target = rowEl('c');
+    target.getBoundingClientRect = () => ({ top: 100, bottom: 140, height: 40, left: 0, right: 300, width: 300, x: 0, y: 100, toJSON: () => ({}) });
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => target;
+    try {
+      fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+      fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      fireEvent.mouseMove(document, { clientX: 11, clientY: 136 });
+      expect(rowEl('c')).not.toHaveAttribute('data-drop');
+      fireEvent.mouseUp(document, { clientX: 11, clientY: 136 });
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
+  test('a click anywhere cancels a keyboard drag', () => {
+    const { onRowDrop } = renderGrid();
+    lift('b');
+    key('ArrowDown');
+    fireEvent.pointerDown(document.body);
+    expect(rowEl('c')).not.toHaveAttribute('data-drop');
+    key(' ');
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
+  test('focus leaving the grid cancels a keyboard drag, and keys outside it are left alone', () => {
+    const { onRowDrop } = renderGrid();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    try {
+      lift('b');
+      key('ArrowDown');
+      act(() => input.focus());
+      const typed = fireEvent.keyDown(input, { key: 'x' });
+      expect(typed).toBe(true);
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(onRowDrop).not.toHaveBeenCalled();
+    } finally {
+      input.remove();
+    }
+  });
+
+  test('lifting a row in a large grid stays fast', () => {
+    const many = Array.from({ length: 40000 }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }));
+    renderGrid({ data: many });
+    const started = performance.now();
+    lift('r0');
+    expect(performance.now() - started).toBeLessThan(400);
+  });
+});
+
 describe('row drag with tree data', () => {
   const tree: Item[] = [
     { id: 'docs', name: 'Docs', parentId: null },
