@@ -50,6 +50,7 @@ import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { Pager } from './features/pagination/Pager';
+import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { Announcer, type AnnouncerHandle } from './components/Announcer';
 import type { EditingInternal } from './features/editing/useCellEditing';
 
@@ -830,6 +831,9 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const showSidebar = sidebarEnabled && !!config.sidebarOpen;
   const sidebarLeft = sidebar?.position === 'left';
   const isInitialLoading = data.status === 'loading' && rows.length === 0;
+  const pinnedTopCount = props.pinnedTopRows?.length ?? 0;
+  const pinnedBottomCount = props.pinnedBottomRows?.length ?? 0;
+  const dataRowCount = grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length);
   const isEmpty = !isInitialLoading && rows.length === 0 && data.status !== 'error';
   const sel = grid.selection.state;
   const loadedSelected = rows.length > 0 && rows.every((r) => grid.selection.isSelected(r.id));
@@ -878,7 +882,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
               tabIndex={focusedKey ? -1 : 0}
               aria-label={props['aria-label'] ?? locale.grid}
-              aria-rowcount={headerRowCount + (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length))}
+              aria-rowcount={headerRowCount + pinnedTopCount + dataRowCount + pinnedBottomCount}
               aria-colcount={layout.displayColumns.length}
               aria-multiselectable={selectionMode === 'multiple' || undefined}
               aria-busy={data.isFetching || undefined}
@@ -895,7 +899,15 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               className="relative min-w-0 flex-1 overflow-auto outline-none"
               style={{ overflowAnchor: 'none' }}
             >
-              <Header />
+              {pinnedTopCount ? (
+                // One sticky block, so the pinned rows sit right under the header whatever its height.
+                <div className="sticky top-0 z-30">
+                  <Header />
+                  <PinnedRows side="top" rowIndexStart={headerRowCount + 1} />
+                </div>
+              ) : (
+                <Header />
+              )}
               {isInitialLoading ? (
                 props.loadingState ? <Loading>{props.loadingState}</Loading> : (
                   <div aria-busy="true" className="relative" style={{ height: rowHeight * 8 }}>
@@ -914,7 +926,14 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               {data.status === 'error' && rows.length > 0 ? (
                 <ErrorState error={data.error} retry={data.retry} {...(props.errorState ? { render: props.errorState } : {})} />
               ) : null}
-              {props.showFooterTotals ? <FooterTotals /> : null}
+              {pinnedBottomCount ? (
+                <div className="sticky bottom-0 z-20">
+                  <PinnedRows side="bottom" rowIndexStart={headerRowCount + pinnedTopCount + dataRowCount + 1} />
+                  {props.showFooterTotals ? <FooterTotals /> : null}
+                </div>
+              ) : props.showFooterTotals ? (
+                <FooterTotals />
+              ) : null}
             </div>
             {showSidebar && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} /> : null}
           </div>
