@@ -80,6 +80,8 @@ export function Row<TData extends RowData>({ row, index, start, selected, detail
       aria-busy={(grid.editing as EditingInternal<TData>).isRowSaving(row.id) || undefined}
       data-index={index}
       data-row-id={row.id}
+      data-dragging={ui.rowDrag.state?.rowId === row.id || undefined}
+      data-drop={ui.rowDrag.state?.target?.rowId === row.id ? ui.rowDrag.state.target.position : undefined}
       ref={dynamicRowHeight || detail ? rowVirtualizer.measureElement : undefined}
       onClick={onClick}
       onDoubleClick={(e) => options.onRowDoubleClick?.(row, e)}

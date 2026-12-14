@@ -87,6 +87,20 @@
   .dg-cell[data-col-id^='__'] {
     padding-inline: 0;
   }
+  .dg-row[data-dragging='true'] { opacity: 0.5; }
+  .dg-row[data-drop='before']::before,
+  .dg-row[data-drop='after']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    z-index: 40;
+    background-color: var(--dg-range-border);
+    pointer-events: none;
+  }
+  .dg-row[data-drop='before']::before { top: -1px; }
+  .dg-row[data-drop='after']::after { bottom: -1px; }
+  .dg-row[data-drop='inside'] { box-shadow: inset 0 0 0 2px var(--dg-range-border); z-index: 35; }
   .dg-cell[data-fill='true'] {
     background-color: var(--dg-range-bg);
     outline: 1px dashed var(--dg-range-border);

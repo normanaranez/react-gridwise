@@ -30,7 +30,8 @@ export interface ColumnDefShape {
 
 export const SELECT_COLUMN_ID = '__select__';
 export const EXPAND_COLUMN_ID = '__expand__';
-export const isSystemColumn = (id: string): boolean => id === SELECT_COLUMN_ID || id === EXPAND_COLUMN_ID;
+export const DRAG_COLUMN_ID = '__drag__';
+export const isSystemColumn = (id: string): boolean => id === SELECT_COLUMN_ID || id === EXPAND_COLUMN_ID || id === DRAG_COLUMN_ID;
 
 export function asShape<TData extends RowData>(def: GridColumnDef<TData>): ColumnDefShape {
   return def as unknown as ColumnDefShape;
