@@ -53,6 +53,7 @@ import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { useFillHandle } from './features/fill/useFillHandle';
 import { useRowDrag } from './features/rowDrag/useRowDrag';
 import { createDragColumn } from './features/rowDrag/DragColumn';
+import { RowDragPreview } from './features/rowDrag/RowDragPreview';
 import { formatValue } from './core/format';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
@@ -1025,6 +1026,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           <div ref={setPortal} />
           <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
           {cellMenu ? <CellMenu target={cellMenu} onClose={() => setCellMenu(null)} /> : null}
+          {props.rowDrag ? <RowDragPreview /> : null}
         </div>
       </GridUiContext.Provider>
     </LocaleProvider>

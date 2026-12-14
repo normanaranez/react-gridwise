@@ -224,6 +224,43 @@ describe('row drag: review fixes', () => {
   });
 });
 
+describe('row drag preview', () => {
+  test('while dragging, a preview follows the pointer and says where the row will land', () => {
+    renderGrid();
+    const target = rowEl('c');
+    target.getBoundingClientRect = () => ({ top: 100, bottom: 140, height: 40, left: 0, right: 300, width: 300, x: 0, y: 100, toJSON: () => ({}) });
+    const original = document.elementFromPoint;
+    const preview = () => document.querySelector<HTMLElement>('[data-dg-drag-preview]');
+    try {
+      document.elementFromPoint = () => null;
+      fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+      expect(preview()).toBeNull();
+      fireEvent.mouseMove(document, { clientX: 50, clientY: 60 });
+      expect(preview()).toHaveTextContent('Ada');
+      expect(preview()!.style.transform).toBe('translate(62px, 72px)');
+      expect(document.body.style.cursor).toBe('grabbing');
+      document.elementFromPoint = () => target;
+      fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+      expect(preview()).toHaveTextContent('Ada: after Cy');
+      expect(preview()!.style.transform).toBe('translate(22px, 147px)');
+      fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(preview()).toBeNull();
+    expect(document.body.style.cursor).toBe('');
+  });
+
+  test('the preview is hidden from screen readers (announcements cover the keyboard)', () => {
+    renderGrid();
+    fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 50, clientY: 60 });
+    expect(document.querySelector('[data-dg-drag-preview]')).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.querySelector('[data-dg-drag-preview]')).toBeNull();
+  });
+});
+
 describe('row drag with tree data', () => {
   const tree: Item[] = [
     { id: 'docs', name: 'Docs', parentId: null },

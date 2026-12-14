@@ -10,12 +10,17 @@ export interface RowDragState {
   rowId: string;
   target: DropTarget | null;
   mode: 'pointer' | 'keyboard';
+  /** Pointer position (pointer drags), for the preview. */
+  x?: number;
+  y?: number;
 }
 
 export interface RowDragUi<TData extends RowData = RowData> {
   /** Grips are shown but do nothing (sorted or grouped). */
   disabled: boolean;
   state: RowDragState | null;
+  /** What the drag preview says: the row, or the row and where it will land. */
+  previewText: string | null;
   canDrag: (row: GridRow<TData>) => boolean;
   onHandleMouseDown: (row: GridRow<TData>, e: ReactMouseEvent) => void;
   onHandleKeyDown: (row: GridRow<TData>, e: ReactKeyboardEvent) => void;
@@ -40,7 +45,7 @@ export interface UseRowDragArgs<TData extends RowData> {
 
 const DRAG_THRESHOLD = 4;
 const EDGE = 40;
-const NO_DRAG: RowDragUi = { disabled: true, state: null, canDrag: () => false, onHandleMouseDown: () => {}, onHandleKeyDown: () => {} };
+const NO_DRAG: RowDragUi = { disabled: true, state: null, previewText: null, canDrag: () => false, onHandleMouseDown: () => {}, onHandleKeyDown: () => {} };
 
 export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): RowDragUi<TData> {
   const [state, setState] = useState<RowDragState | null>(null);
@@ -233,7 +238,7 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
         if (Math.abs(ev.clientX - p.x) < DRAG_THRESHOLD && Math.abs(ev.clientY - p.y) < DRAG_THRESHOLD) return;
         p.started = true;
       }
-      setState({ rowId: p.rowId, mode: 'pointer', target: targetAt(p.rowId, ev.clientX, ev.clientY) });
+      setState({ rowId: p.rowId, mode: 'pointer', target: targetAt(p.rowId, ev.clientX, ev.clientY), x: ev.clientX, y: ev.clientY });
     };
     const onUp = (ev: MouseEvent) => {
       document.removeEventListener('mousemove', onMove);
@@ -262,10 +267,29 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
     say(row.id, args.locale.rowDragStart);
   };
 
+  // A grabbing hand everywhere while a row is held, not only over the grip.
+  const pointerDrag = state?.mode === 'pointer';
+  useEffect(() => {
+    if (!pointerDrag) return;
+    const previous = document.body.style.cursor;
+    document.body.style.cursor = 'grabbing';
+    return () => {
+      document.body.style.cursor = previous;
+    };
+  }, [pointerDrag]);
+
   if (!args.enabled) return NO_DRAG as RowDragUi<TData>;
+  const dragged = state ? rowById(state.rowId) : undefined;
+  const targetRow = state?.target ? rowById(state.target.rowId) : undefined;
+  const previewText = dragged
+    ? state?.target && targetRow
+      ? args.locale.rowDragOver(args.labelOf(dragged), state.target.position, args.labelOf(targetRow))
+      : args.labelOf(dragged)
+    : null;
   return {
     disabled: args.disabled,
     state,
+    previewText,
     canDrag: (row) => args.isDroppable(row),
     onHandleMouseDown,
     onHandleKeyDown,

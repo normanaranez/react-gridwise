@@ -20,7 +20,15 @@ test('dragging a grip below another row moves the row there', async ({ page }) =
   const grid = await openExample(page, PATH, 'RowDrag');
   await dragTo(page, grip(grid, 'i1'), grid.locator('[data-row-id="i3"]'), 0.75);
   await expect(grid.locator('[data-row-id="i3"]')).toHaveAttribute('data-drop', 'after');
+  const preview = page.locator('[data-dg-drag-preview]');
+  await expect(preview).toHaveText('Checkout redesign: after Dark mode');
+  const p = (await preview.boundingBox())!;
+  const i3 = (await grid.locator('[data-row-id="i3"]').boundingBox())!;
+  // Next to the pointer, not on top of it.
+  expect(p.x).toBeGreaterThan(i3.x + 40);
+  expect(p.y).toBeGreaterThan(i3.y + i3.height * 0.75);
   await page.mouse.up();
+  await expect(preview).toHaveCount(0);
   await expect.poll(async () => (await order(grid)).slice(0, 4)).toEqual(['i2', 'i3', 'i1', 'i4']);
 });
 
