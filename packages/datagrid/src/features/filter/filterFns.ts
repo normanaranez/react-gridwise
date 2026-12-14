@@ -56,7 +56,7 @@ export type ColumnFilterValue = TextFilterValue | NumberFilterValue | DateFilter
 
 const isBlank = (v: unknown): boolean => v === null || v === undefined || v === '';
 
-const toText = (v: unknown): string => {
+export const toText = (v: unknown): string => {
   if (v === null || v === undefined) return '';
   if (v instanceof Date) return v.toISOString();
   return String(v);

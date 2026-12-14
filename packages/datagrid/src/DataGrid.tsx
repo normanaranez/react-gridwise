@@ -51,6 +51,7 @@ import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
+import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
 import { Announcer, type AnnouncerHandle } from './components/Announcer';
 import type { EditingInternal } from './features/editing/useCellEditing';
 
@@ -496,7 +497,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
 
   /* ------------------------------ clipboard ------------------------------ */
 
-  const copySelection = useCallback(async (): Promise<string> => {
+  const copySelection = useCallback(async (withHeaders: boolean = copyHeaders): Promise<string> => {
     const bounds = mergeBounds(table.getCellSelectionBounds());
     const indexes = table.getCellSelectionColumnIndexes();
     const byIndex: string[] = [];
@@ -516,7 +517,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           const id = byIndex[cols[ci] as number] as string;
           return row ? getCopyValue(row.getValue(id), row.original, grid.getColumnInfo(id)?.meta) : '';
         },
-        copyHeaders ? (ci) => grid.getLabel(byIndex[cols[ci] as number] as string) : undefined,
+        withHeaders ? (ci) => grid.getLabel(byIndex[cols[ci] as number] as string) : undefined,
       );
       text = toTsv(matrix);
     } else {
@@ -527,7 +528,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
         const matrix: unknown[][] = source.map((row) =>
           cols.map((c) => getCopyValue(row.getValue(c.id), row.original, c.columnDef.meta)),
         );
-        if (copyHeaders) matrix.unshift(cols.map((c) => grid.getLabel(c.id)));
+        if (withHeaders) matrix.unshift(cols.map((c) => grid.getLabel(c.id)));
         text = toTsv(matrix);
       } else {
         const f = table.getFocusedCell();
@@ -644,6 +645,26 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   /* -------------------------------- hotkeys ------------------------------ */
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [cellMenu, setCellMenu] = useState<CellMenuTarget | null>(null);
+  const cellContextMenu = !!props.cellContextMenu;
+  // The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !cellContextMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+      if (!isGridTarget(e.target, el) || editingRef.current.active) return;
+      const f = table.getFocusedCell();
+      const anchor = f
+        ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        : null;
+      if (!f || !anchor) return;
+      e.preventDefault();
+      setCellMenu({ rowId: f.row.id, columnId: f.column.id, anchor });
+    };
+    el.addEventListener('keydown', onKeyDown);
+    return () => el.removeEventListener('keydown', onKeyDown);
+  }, [table, cellContextMenu]);
   const [filterOpenFor, setFilterOpenFor] = useState<string | null>(null);
   const format = useFormatForDisplay();
   const bindings = useMemo(() => resolveHotkeys(props.hotkeys), [props.hotkeys]);
@@ -816,6 +837,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     autosize,
     focusCell,
     moveRowEditor,
+    copyRange: copySelection,
+    openCellMenu: setCellMenu,
     exportData,
     exportProgress,
     cancelExport: () => exportAbort.current?.abort(),
@@ -953,6 +976,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           {editing.hasEditableColumns ? <Announcer ref={announcerRef} /> : null}
           <div ref={setPortal} />
           <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+          {cellMenu ? <CellMenu target={cellMenu} onClose={() => setCellMenu(null)} /> : null}
         </div>
       </GridUiContext.Provider>
     </LocaleProvider>

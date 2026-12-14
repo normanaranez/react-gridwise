@@ -6,6 +6,7 @@ import type { DataGridInstance } from '../core/useDataGrid';
 import type { DataGridProps } from '../types';
 import type { ClassNameSlot, ContextMenuItem, ContextMenuParams, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
+import type { CellMenuTarget } from '../features/menu/CellMenu';
 
 export interface GridUiContextValue<TData extends RowData = RowData> {
   grid: DataGridInstance<TData>;
@@ -34,6 +35,10 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   /** Row editing: moves to the row's next or previous editor without saving. */
   moveRowEditor: (rowId: string, columnId: string, move: 'next' | 'previous') => void;
   exportData: (options: ExportOptions) => Promise<void>;
+  /** Copies the selected cell range (or selected rows, or the focused cell), with or without a header line. */
+  copyRange: (withHeaders: boolean) => Promise<string>;
+  /** Opens the cell menu (`cellContextMenu`). */
+  openCellMenu: (target: CellMenuTarget) => void;
   exportProgress: { loaded: number; total?: number } | null;
   cancelExport: () => void;
   exportMenuOpen: boolean;
