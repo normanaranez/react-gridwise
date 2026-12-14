@@ -46,6 +46,7 @@ export function useGridInfiniteQuery<TData>(options: UseGridInfiniteQueryOptions
     queryFn: ({ pageParam, signal }) =>
       fetchPage({
         pageParam,
+        pageIndex: 0,
         pageSize,
         sorting: query.sorting,
         columnFilters: query.columnFilters,

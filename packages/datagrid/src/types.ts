@@ -278,6 +278,8 @@ export interface ViewsState {
 export interface FetchPageParams<TCursor = unknown> {
   /** `undefined` for the first page, then the previous page's `nextCursor`. */
   pageParam: TCursor | undefined;
+  /** Zero-based number of the page wanted: the page shown with `pagination`, otherwise how many pages have loaded. */
+  pageIndex: number;
   /** How many rows to return (the `pageSize` prop). */
   pageSize: number;
   /** Sorted columns, in priority order. */
@@ -333,6 +335,8 @@ export interface FetchGroupsParams<TCursor = unknown> {
   groupKeys: string[];
   /** `undefined` for the first page of groups, then the previous page's `nextCursor`. */
   pageParam: TCursor | undefined;
+  /** Zero-based number of the page of groups wanted: how many pages of this level have loaded. */
+  pageIndex: number;
   /** How many groups to return (the `pageSize` prop). */
   pageSize: number;
   /** Sorted columns, in priority order. */
@@ -442,7 +446,7 @@ export interface ContextMenuItem {
 
 /** What `getContextMenuItems` receives. */
 export interface ContextMenuParams<TData extends RowData> {
-  /** Which menu is opening. The grid currently calls it for the column header menu (`'header'`). */
+  /** Which menu is opening: the column header menu (`'header'`) or the cell menu (`'cell'`, with `cellContextMenu`). */
   kind: 'header' | 'cell';
   /** The column the menu belongs to. */
   columnId: string;
@@ -549,7 +553,33 @@ export type ClassNameSlot =
   | 'menu'
   | 'overlay'
   /** The built-in cell editor's input or select. */
-  | 'editor';
+  | 'editor'
+  /** The pager bar under the grid (`pagination`). */
+  | 'pager'
+  /** Each row of `pinnedTopRows` and `pinnedBottomRows`. */
+  | 'pinnedRow';
+
+/** Which page is shown and how many rows a page holds (`pagination`). */
+export interface PaginationState {
+  /** Zero-based page number. */
+  pageIndex: number;
+  /** Rows per page. */
+  pageSize: number;
+}
+
+/** Pagination state and actions, returned by `useDataGrid` as `grid.pagination` (null without `pagination`). */
+export interface GridPaginationApi extends PaginationState {
+  /** Number of pages, when known (client data, or `fetchPage` returned `totalCount`). */
+  pageCount: number | undefined;
+  /** Rows across all pages, when known. */
+  rowCount: number | undefined;
+  /** Whether there is a page before this one. */
+  canPreviousPage: boolean;
+  /** Whether there is a page after this one. */
+  canNextPage: boolean;
+  /** Goes to a page and/or changes the page size. */
+  setPagination: (next: Partial<PaginationState>) => void;
+}
 
 /** Props of `<DataGrid>`. Also the options of `useDataGrid`, minus the display-only ones. */
 export interface DataGridProps<TData extends RowData> {
@@ -575,8 +605,29 @@ export interface DataGridProps<TData extends RowData> {
     columnId: string,
     context: { signal: AbortSignal; columnFilters: FilterItem[]; globalFilter: string },
   ) => Promise<string[]> | string[];
-  /** Server data: rows per `fetchPage` request, and groups per `fetchGroups` request. @default 100 */
+  /** Rows per `fetchPage` request and groups per `fetchGroups` request; with `pagination`, rows per page. @default 100 (25 with `pagination`) */
   pageSize?: number;
+  /**
+   * Shows rows one page at a time, with a pager under the grid, instead of scrolling through them all. Works with
+   * `data` and `fetchPage`; ignored (with a development warning) with `fetchGroups` or `dataSource`.
+   */
+  pagination?: boolean;
+  /** Page sizes offered in the pager. @default [10, 25, 50, 100] */
+  pageSizeOptions?: number[];
+  /** Called when the page or the page size changes. */
+  onPaginationChange?: (state: PaginationState) => void;
+  /**
+   * Rows kept above the scrolling rows. Rendered with the columns' renderers; not sorted, filtered, paged, selected,
+   * edited or exported.
+   */
+  pinnedTopRows?: TData[];
+  /** Rows kept below the scrolling rows (above the footer totals). Same rules as `pinnedTopRows`. */
+  pinnedBottomRows?: TData[];
+  /**
+   * Right-clicking a cell (or the ContextMenu key / Shift+F10 on the focused cell) opens the grid's cell menu.
+   * Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu.
+   */
+  cellContextMenu?: boolean;
   /** Infinite loading: how many rows before the end the next page is requested. @default 10 */
   loadMoreThreshold?: number;
   /** Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. */
@@ -860,6 +911,8 @@ export interface DataGridRef<TData extends RowData> {
   copySelection: () => Promise<string>;
   /** Fits columns to their content. Default: every resizable column. */
   autosizeColumns: (columnIds?: string[]) => void;
+  /** Pagination: goes to a page and/or changes the page size. */
+  setPagination: (next: Partial<PaginationState>) => void;
   /** Scrolls so the row at this display index is at the top. */
   scrollToRow: (index: number) => void;
   /** Server data: reloads the rows from the first page. Does nothing for client data. */

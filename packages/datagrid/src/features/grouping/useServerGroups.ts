@@ -116,6 +116,7 @@ export function useServerGroups<TData>(options: {
 
     const base = {
       pageParam: pageParam ?? undefined,
+      pageIndex: 0,
       pageSize: size,
       sorting: q.sorting,
       columnFilters: q.columnFilters,

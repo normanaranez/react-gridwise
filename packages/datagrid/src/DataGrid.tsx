@@ -734,6 +734,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       exportData,
       copySelection,
       autosizeColumns: autosize,
+      setPagination: () => {},
       scrollToRow: (index) => rowVirtualizer.scrollToIndex(index, { align: 'start' }),
       refresh: data.refresh,
       focus: () => scrollRef.current?.focus(),

@@ -92,6 +92,7 @@ export function useInfiniteRows<TData>(options: {
       const asked = cursor.current;
       fetcher({
         pageParam: asked,
+        pageIndex: 0,
         pageSize,
         sorting: q.sorting,
         columnFilters: q.columnFilters,
