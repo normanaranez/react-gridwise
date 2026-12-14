@@ -25,3 +25,25 @@ test('pinned row cells line up with the header when scrolled sideways', async ({
   const cell = grid.locator('[data-pinned="top"] [data-col-id="city"]');
   await expect.poll(async () => Math.round((await cell.boundingBox())!.x)).toBe(Math.round((await header.boundingBox())!.x));
 });
+
+test('the focused row is never hidden under the pinned rows', async ({ page }) => {
+  const grid = await openExample(page, PATH, 'PinnedRows');
+  const top = grid.locator('[data-pinned="top"]');
+  const bottom = grid.locator('[data-pinned="bottom"]');
+  await grid.locator('[data-row-id] [role="gridcell"]').first().click();
+  const focused = grid.locator('[data-focused]');
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => {
+    const f = (await focused.boundingBox())!;
+    return f.y + f.height <= (await bottom.boundingBox())!.y + 1;
+  }).toBe(true);
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowUp');
+  await expect(focused).toBeVisible();
+  for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 20; i++) await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => {
+    const f = (await focused.boundingBox())!;
+    const t = (await top.boundingBox())!;
+    return f.y >= t.y + t.height - 1;
+  }).toBe(true);
+});

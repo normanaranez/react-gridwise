@@ -70,7 +70,7 @@ export function Row<TData extends RowData>({ row, index, start, selected, detail
   return (
     <div
       role="row"
-      aria-rowindex={headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + index + 1}
+      aria-rowindex={headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + pageOffset(grid) + index + 1}
       aria-level={grid.tree || grid.grouped ? row.depth + 1 : undefined}
       aria-selected={options.selectionMode && options.selectionMode !== 'none' ? selected : undefined}
       // Rows may only be aria-expanded in a treegrid; master-detail puts it on the expand button.
@@ -115,12 +115,17 @@ export function Row<TData extends RowData>({ row, index, start, selected, detail
   );
 }
 
+/** Rows before the current page, so `aria-rowindex` is a row's place in the whole list. */
+function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } | null }): number {
+  return grid.pagination ? grid.pagination.pageIndex * grid.pagination.pageSize : 0;
+}
+
 export function SkeletonRow({ start, index }: { start: number; index: number }) {
-  const { layout, rowHeight, headerRowCount, props } = useGridUi();
+  const { layout, rowHeight, headerRowCount, props, grid } = useGridUi();
   return (
     <div
       role="row"
-      aria-rowindex={headerRowCount + (props.pinnedTopRows?.length ?? 0) + index + 1}
+      aria-rowindex={headerRowCount + (props.pinnedTopRows?.length ?? 0) + pageOffset(grid) + index + 1}
       aria-busy="true"
       className="absolute start-0 top-0 flex items-center border-b border-dg-border"
       style={{ transform: `translateY(${start}px)`, width: layout.totalWidth, height: rowHeight }}

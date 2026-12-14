@@ -266,3 +266,51 @@ describe('pagination: pager bar', () => {
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
   });
 });
+
+describe('pagination: review fixes', () => {
+  it('rows on a later page announce their position in the whole list', () => {
+    const ref = createRef<DataGridRef<Item>>();
+    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
+    act(() => ref.current!.setPagination({ pageIndex: 1 }));
+    const grid = screen.getByRole('grid');
+    expect(grid.getAttribute('aria-rowcount')).toBe('61');
+    const row = document.querySelector('[data-row-id="r25"]')!;
+    expect(row.getAttribute('aria-rowindex')).toBe('27');
+  });
+
+  it('a new page size forgets the cursors learnt with the old one', async () => {
+    const calls: import('../../src').FetchPageParams[] = [];
+    const fetchPage = vi.fn(async (p: import('../../src').FetchPageParams) => {
+      calls.push(p);
+      return { rows: items.slice(p.pageIndex * p.pageSize, (p.pageIndex + 1) * p.pageSize), nextCursor: `size${p.pageSize}-page${p.pageIndex + 1}`, totalCount: 60 };
+    });
+    const { grid } = renderHeadless({ pagination: true, data: undefined, fetchPage, pageSize: 10 });
+    for (const i of [1, 2, 3]) {
+      await act(async () => grid().pagination!.setPagination({ pageIndex: i }));
+    }
+    await act(async () => grid().pagination!.setPagination({ pageSize: 25 }));
+    await act(async () => grid().pagination!.setPagination({ pageIndex: 2 }));
+    expect(calls.at(-1)).toMatchObject({ pageIndex: 2, pageSize: 25, pageParam: undefined });
+  });
+
+  it('while a server page loads, the page count and row count stay', async () => {
+    let release: (() => void) | undefined;
+    const fetchPage = vi.fn(
+      (p: import('../../src').FetchPageParams) =>
+        new Promise<import('../../src').FetchPageResult<Item>>((resolve) => {
+          const result = { rows: items.slice(p.pageIndex * 25, (p.pageIndex + 1) * 25), nextCursor: `c${p.pageIndex + 1}`, totalCount: 60 };
+          if (p.pageIndex === 0) resolve(result);
+          else release = () => resolve(result);
+        }),
+    );
+    render(<DataGrid<Item> columns={columns} fetchPage={fetchPage} getRowId={(r) => r.id} height={400} pagination />);
+    const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
+    await waitFor(() => expect(pager().textContent).toContain('Page 1 of 3'));
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(pager().textContent).toContain('Page 2 of 3');
+    expect(pager().textContent).toContain('26–50 of 60');
+    expect(screen.getByRole('button', { name: 'Last page' })).toBeInTheDocument();
+    await act(async () => release!());
+    expect(pager().textContent).toContain('26–50 of 60');
+  });
+});

@@ -28,8 +28,11 @@ export function Pager<TData extends RowData>() {
   const t = grid.locale;
   const sizes = ui.props.pageSizeOptions ?? DEFAULT_SIZES;
   const options = sizes.includes(p.pageSize) ? sizes : [...sizes, p.pageSize].sort((a, b) => a - b);
-  const from = grid.rows.length ? p.pageIndex * p.pageSize + 1 : 0;
-  const to = p.pageIndex * p.pageSize + grid.rows.length;
+  // While a server page loads there are no rows yet: show the range it will have.
+  const loading = !grid.rows.length && grid.data.isFetching;
+  const shown = loading ? Math.min(p.pageSize, Math.max(0, (p.rowCount ?? Infinity) - p.pageIndex * p.pageSize)) : grid.rows.length;
+  const from = shown ? p.pageIndex * p.pageSize + 1 : 0;
+  const to = p.pageIndex * p.pageSize + shown;
   return (
     <nav
       aria-label={t.pagination}

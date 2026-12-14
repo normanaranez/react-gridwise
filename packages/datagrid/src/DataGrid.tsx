@@ -142,6 +142,9 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const loadingMore = data.isServer && data.hasNextPage && rows.length > 0 && data.isFetching;
   const rowCount = rows.length + (loadingMore ? LOADING_MORE_ROWS : 0);
 
+  const pinnedTopCount = props.pinnedTopRows?.length ?? 0;
+  const pinnedBottomCount = props.pinnedBottomRows?.length ?? 0;
+
   const { rowVirtualizer, columnVirtualizer } = useGridVirtualizer({
     scrollRef,
     rowCount,
@@ -154,7 +157,9 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     endPinnedWidth: endWidth,
     columnOverscan,
     isRtl,
-    headerHeight: headerHeight * headerRowCount,
+    // The pinned rows sit in the same sticky stacks as the header and the totals row.
+    headerHeight: headerHeight * headerRowCount + pinnedTopCount * rowHeight,
+    footerHeight: (pinnedBottomCount + (props.showFooterTotals ? 1 : 0)) * rowHeight,
   });
 
   const virtualColumns = columnVirtualizer.getVirtualItems();
@@ -770,7 +775,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           ? grid.selection.selectAllAcrossPages()
           : grid.selection.setRows(grid.allRowIds, true),
       exportData,
-      copySelection,
+      copySelection: () => copySelection(),
       autosizeColumns: autosize,
       setPagination: (next) => grid.pagination?.setPagination(next),
       scrollToRow: (index) => rowVirtualizer.scrollToIndex(index, { align: 'start' }),
@@ -854,9 +859,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const showSidebar = sidebarEnabled && !!config.sidebarOpen;
   const sidebarLeft = sidebar?.position === 'left';
   const isInitialLoading = data.status === 'loading' && rows.length === 0;
-  const pinnedTopCount = props.pinnedTopRows?.length ?? 0;
-  const pinnedBottomCount = props.pinnedBottomRows?.length ?? 0;
-  const dataRowCount = grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length);
+  const dataRowCount = grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length));
   const isEmpty = !isInitialLoading && rows.length === 0 && data.status !== 'error';
   const sel = grid.selection.state;
   const loadedSelected = rows.length > 0 && rows.every((r) => grid.selection.isSelected(r.id));

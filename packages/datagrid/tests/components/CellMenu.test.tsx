@@ -132,3 +132,17 @@ describe('cell context menu', () => {
     expect(item('Copy')).toBeInTheDocument();
   });
 });
+
+describe('ref.copySelection', () => {
+  it('used directly as a click handler, it copies without headers', async () => {
+    const { createRef } = await import('react');
+    const ref = createRef<import('../../src').DataGridRef<Item>>();
+    render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
+    fireEvent.mouseDown(cell('a', 'name'));
+    fireEvent.mouseEnter(cell('b', 'dept'));
+    fireEvent.mouseUp(cell('b', 'dept'));
+    // onClick={ref.current.copySelection} passes the click event.
+    const text = await (ref.current!.copySelection as unknown as (e: unknown) => Promise<string>)({ type: 'click' });
+    expect(text).toBe('Ada\tSales\nBob\tTech');
+  });
+});

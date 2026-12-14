@@ -94,7 +94,8 @@ export function useInfiniteRows<TData>(options: {
       if (paged !== undefined) cursor.current = cursors.current.get(paged);
       setState((s) =>
         first
-          ? { rows: [], status: 'loading', error: null, hasNextPage: true, totalCount: undefined, pageCount: 0 }
+          ? // A new page keeps the known total, so the pager doesn't lose "of 3" and its Last button while it loads.
+            { rows: [], status: 'loading', error: null, hasNextPage: true, totalCount: paged !== undefined ? s.totalCount : undefined, pageCount: 0 }
           : { ...s, status: 'loadingMore', error: null },
       );
       const q = queryRef.current;
@@ -142,9 +143,10 @@ export function useInfiniteRows<TData>(options: {
   );
 
   // A new query starts over: the cursors learnt for the old one lead elsewhere.
-  const lastQuery = useRef(queryKey);
-  if (lastQuery.current !== queryKey) {
-    lastQuery.current = queryKey;
+  const lastQuery = useRef(`${queryKey}|${pageSize}`);
+  // Cursors belong to one query and one page size: with another page size they point into the wrong rows.
+  if (lastQuery.current !== `${queryKey}|${pageSize}`) {
+    lastQuery.current = `${queryKey}|${pageSize}`;
     cursors.current.clear();
   }
 
