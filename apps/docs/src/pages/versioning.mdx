@@ -16,6 +16,25 @@ A minor release can add a locale key, which is a type error for a full translati
 
 From 1.0, a renamed prop or value keeps working, marked `@deprecated` so your editor strikes it through, until the next major release. Each changelog entry lists what was renamed.
 
+## Upgrading to 1.3
+
+Nothing to change. 1.3 adds [row drag](/features/row-drag) and the [fill handle](/advanced/fill-handle), both off unless you turn them on. Worth knowing:
+
+- `CellEditParams['source']` gains `'fill'`. If your `onCellEdit` or `onCellsEdit` switches over every source with an exhaustive check (a `never` default), TypeScript now asks you to handle `'fill'`; treat it like `'paste'`.
+- New locale keys `rowDragHandle`, `rowDragStart`, `rowDragOver`, `rowDrop`, `rowDragCancel` and `cellsFilled` (they fall back to English, see above), and a `fillDown` shortcut (`Mod+D`) that is active only with `fillHandle`.
+
+## Upgrading to 1.2
+
+Nothing to change. 1.2 adds [pagination](/features/pagination), [pinned rows](/features/pinned-rows) and the [cell menu](/features/header-menu). Worth knowing:
+
+- `fetchPage` and `fetchGroups` now receive `pageIndex` in every mode (with infinite scroll, how many pages have loaded). Mocks or wrappers typed as `FetchPageParams` that build the params object themselves need the new field.
+- With `pagination`, `pageSize` defaults to 25 (it stays 100 for infinite scroll), and `grid.rows` in headless code holds only the current page.
+- New locale keys for the pager and the cell menu, and `classNames` slots `pager` and `pinnedRow`.
+
+## Upgrading to 1.1
+
+Nothing to change. A server that keeps returning an empty page with the same `nextCursor` now stops with an error and **Retry** instead of requesting forever; its message is the new locale key `serverCursorStuck`.
+
 ## Upgrading to 1.0
 
 1.0 removes the names 0.6 deprecated. With TypeScript, every removed name is now a type error, so the compiler lists what to change. Without TypeScript, search your code for the names below, in particular short filter ops like `op: 'gte'` (a number filter with an unknown op keeps every row that has a value and drops only blank ones, so it looks like it isn't filtering) and `selectAll(true)`. Rename:

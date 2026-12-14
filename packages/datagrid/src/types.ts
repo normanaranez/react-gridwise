@@ -478,6 +478,20 @@ export interface ExportOptions {
   includeHeaders?: boolean;
 }
 
+/** Where a dragged row was dropped, as `onRowDrop` and `canDropRow` receive it. */
+export interface RowDropEvent<TData> {
+  /** The dragged row's source object. */
+  row: TData;
+  /** The dragged row's id. */
+  rowId: string;
+  /** The row it was dropped on. */
+  targetRow: TData;
+  /** The id of the row it was dropped on. */
+  targetRowId: string;
+  /** Before or after the target row, or (tree data only) inside it as its last child. */
+  position: 'before' | 'after' | 'inside';
+}
+
 /** One changed cell, as `onCellEdit` and `onCellsEdit` receive it. */
 export interface CellEditParams<TData> {
   /** The app's source row object, without edits applied. */
@@ -491,7 +505,7 @@ export interface CellEditParams<TData> {
   /** The value after the edit. */
   newValue: unknown;
   /** What caused the edit. */
-  source: 'editor' | 'paste' | 'clear' | 'undo' | 'redo' | 'row';
+  source: 'editor' | 'paste' | 'clear' | 'undo' | 'redo' | 'row' | 'fill';
 }
 
 /* -------------------------------------------------------------------------- */
@@ -524,7 +538,9 @@ export type GridHotkeyAction =
   | 'help'
   | 'paste'
   | 'toggleExpand'
-  | 'clearCells';
+  | 'clearCells'
+  /** Fill down the selection (with `fillHandle`). */
+  | 'fillDown';
 
 /** Sidebar settings (the `sidebar` prop). */
 export interface SidebarOptions {
@@ -557,7 +573,11 @@ export type ClassNameSlot =
   /** The pager bar under the grid (`pagination`). */
   | 'pager'
   /** Each row of `pinnedTopRows` and `pinnedBottomRows`. */
-  | 'pinnedRow';
+  | 'pinnedRow'
+  /** The grip button of each row (with `rowDrag`). */
+  | 'rowDragHandle'
+  /** The square at the corner of the selected cells (with `fillHandle`). */
+  | 'fillHandle';
 
 /** Which page is shown and how many rows a page holds (`pagination`). */
 export interface PaginationState {
@@ -628,6 +648,20 @@ export interface DataGridProps<TData extends RowData> {
    * Extend it with `getContextMenuItems` (`kind: 'cell'`). Default false: the browser's menu.
    */
   cellContextMenu?: boolean;
+  /**
+   * Adds a grip to each row for dragging it to a new place (pointer, or Space and the arrow keys on the grip). The grid
+   * doesn't move the row: it calls `onRowDrop` and you update `data`. Disabled while sorted or grouped. @default false
+   */
+  rowDrag?: boolean;
+  /** Called when a dragged row is dropped. Move the row in your data (with tree data, `'inside'` makes it a child). */
+  onRowDrop?: (event: RowDropEvent<TData>) => void;
+  /** Return `false` to refuse a drop position. A tree row can never be dropped on itself or its descendants. Default: every drop allowed. */
+  canDropRow?: BivariantFn<[event: RowDropEvent<TData>], boolean>;
+  /**
+   * Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like
+   * a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
+   */
+  fillHandle?: boolean;
   /** Infinite loading: how many rows before the end the next page is requested. @default 10 */
   loadMoreThreshold?: number;
   /** Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. */

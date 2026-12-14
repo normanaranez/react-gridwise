@@ -50,6 +50,11 @@ import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
+import { useFillHandle } from './features/fill/useFillHandle';
+import { useRowDrag } from './features/rowDrag/useRowDrag';
+import { createDragColumn } from './features/rowDrag/DragColumn';
+import { RowDragPreview } from './features/rowDrag/RowDragPreview';
+import { formatValue } from './core/format';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
@@ -104,11 +109,12 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
 
   const systemColumns = useMemo(() => {
     const cols: GridColumnDef<TData>[] = [];
+    if (props.rowDrag) cols.push(createDragColumn<TData>());
     // Tree data uses row expansion itself, so it takes precedence over master-detail.
     if (props.renderDetail && !props.treeData) cols.push(createExpandColumn<TData>());
     if (checkboxSelection && selectionMode !== 'none') cols.push(createSelectionColumn<TData>());
     return cols;
-  }, [checkboxSelection, selectionMode, props.renderDetail, props.treeData]);
+  }, [checkboxSelection, selectionMode, props.renderDetail, props.treeData, props.rowDrag]);
 
   const grid = useDataGrid<TData>({ ...props, selectionMode, systemColumns });
   const { table, config, rows, data, locale } = grid;
@@ -692,12 +698,47 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
   };
 
+  const fill = useFillHandle(table, editing, !!props.fillHandle);
+  const labelColumn = navColumns[0];
+  const rowDrag = useRowDrag<TData>({
+    enabled: !!props.rowDrag,
+    // Sorted or grouped, the screen order isn't the data order: a drop position would mean nothing.
+    disabled: config.sorting.length > 0 || grid.grouped,
+    tree: !!grid.tree,
+    rows,
+    isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+    scrollRef,
+    rowVirtualizer,
+    onRowDrop: props.onRowDrop,
+    canDropRow: props.canDropRow,
+    announce: editing.announce,
+    labelOf: (row) =>
+      labelColumn ? formatValue(row.getValue(labelColumn.id), row.original, labelColumn.columnDef.meta, locale.code) || row.id : row.id,
+    locale,
+    refocus: (rowId) =>
+      requestAnimationFrame(() => {
+        scrollRef.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+      }),
+  });
+  const fillDown = () => {
+    const filled = editing.fillDown();
+    const c = filled && editing.getRangeContext();
+    const first = c && filled && c.rows[filled.minRowIndex];
+    const last = c && filled && c.rows[filled.maxRowIndex];
+    const firstColumn = c && filled && c.columnIds[filled.minColumnIndex];
+    const lastColumn = c && filled && c.columnIds[filled.maxColumnIndex];
+    if (first && last && firstColumn && lastColumn) {
+      table.selectCellRange({ anchorRowId: first.id, anchorColumnId: firstColumn, focusRowId: last.id, focusColumnId: lastColumn });
+    }
+  };
+
   useGridHotkeys(rootRef, scrollRef, props.hotkeys, {
     navigate,
     editable: editing.hasEditableColumns,
     actions: {
       copy: () => void copySelection(),
       ...(editing.hasEditableColumns ? { clearCells: () => editing.clear() } : {}),
+      ...(editing.hasEditableColumns && props.fillHandle ? { fillDown } : {}),
       selectAll: () => table.selectAllCells(),
       toggleRowSelection: () => {
         const f = table.getFocusedCell();
@@ -847,6 +888,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     moveRowEditor,
     copyRange: copySelection,
     openCellMenu: setCellMenu,
+    fill,
+    rowDrag,
     exportData,
     exportProgress,
     cancelExport: () => exportAbort.current?.abort(),
@@ -979,10 +1022,11 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               {grid.selection.count ? ` ${locale.rowsSelected(grid.selection.count)}` : null}
             </span>
           </div>
-          {editing.hasEditableColumns ? <Announcer ref={announcerRef} /> : null}
+          {editing.hasEditableColumns || props.rowDrag ? <Announcer ref={announcerRef} /> : null}
           <div ref={setPortal} />
           <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
           {cellMenu ? <CellMenu target={cellMenu} onClose={() => setCellMenu(null)} /> : null}
+          {props.rowDrag ? <RowDragPreview /> : null}
         </div>
       </GridUiContext.Provider>
     </LocaleProvider>

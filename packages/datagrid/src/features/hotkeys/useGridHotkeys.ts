@@ -23,6 +23,7 @@ export const defaultHotkeys: Readonly<Record<GridHotkeyAction, string>> = {
   help: 'Shift+/',
   toggleExpand: 'Alt+Enter',
   clearCells: 'Delete',
+  fillDown: 'Mod+D',
 };
 
 /** Resolved bindings: defaults merged with overrides; `null` disables an action. */
@@ -106,6 +107,8 @@ export function useGridHotkeys<TData extends RowData>(
   const run = (fn: () => void) => (event: KeyboardEvent) => {
     const panel = (event.target as Element | null)?.closest?.('[data-dg-detail]');
     if (panel && bodyTarget.current?.contains(panel)) return;
+    // A row's drag grip handles its own keys (Space lifts the row).
+    if ((event.target as Element | null)?.closest?.('[data-dg-drag-handle]')) return;
     event.preventDefault();
     fn();
   };
@@ -122,7 +125,7 @@ export function useGridHotkeys<TData extends RowData>(
     const hotkey = bindings[action];
     const handler = handlers.actions[action];
     if (!hotkey || !handler) continue;
-    const bodyOnly = action === 'toggleRowSelection' || action === 'copy' || action === 'selectAll' || action === 'paste' || action === 'clearCells';
+    const bodyOnly = action === 'toggleRowSelection' || action === 'copy' || action === 'selectAll' || action === 'paste' || action === 'clearCells' || action === 'fillDown';
     definitions.push({
       hotkey: hotkey as UseHotkeyDefinition['hotkey'],
       callback: run(handler),
