@@ -2,6 +2,88 @@
 
 Releases are made with [Changesets](https://github.com/changesets/changesets). The full history is in `packages/datagrid/CHANGELOG.md` and on the [GitHub releases page](https://github.com/normanaranez/react-gridwise/releases).
 
+Since 1.0, minor releases only add features and patch releases only fix bugs. See [Versioning & Upgrading](/versioning) for what to check when you upgrade.
+
+## 1.3.0
+
+_2026-12-14_
+
+- **[Row drag](/features/row-drag).** `rowDrag` adds a grip to each row; drag it (or press `Space` and the arrow keys on it) to move the row. The grid calls `onRowDrop({ row, rowId, targetRow, targetRowId, position })` and you update `data`. With tree data, dropping on a row moves the dragged row inside it. `canDropRow` refuses drops. Grips are disabled while sorted or grouped.
+- **[Fill handle](/advanced/fill-handle).** `fillHandle` puts a square on the corner of the selected cells; drag it to copy their values down, up or across. `Ctrl/⌘+D` fills down. A fill is one undo step and reaches `onCellsEdit` as one batch with `source: 'fill'`.
+- New: `CellEditParams['source']` can be `'fill'`, the `fillDown` shortcut (`Mod+D`, only with `fillHandle`), locale keys `rowDragHandle`, `rowDragStart`, `rowDragOver`, `rowDrop`, `rowDragCancel` and `cellsFilled`, and `classNames` slots `rowDragHandle` and `fillHandle`.
+
+## 1.2.0
+
+_2026-12-14_
+
+- **[Pagination](/features/pagination).** `pagination` shows one page at a time with a pager bar (rows per page, "51–75 of 300", First / Previous / Next / Last), for client data and `fetchPage`. Also `pageSizeOptions`, `onPaginationChange`, `ref.setPagination()` and `grid.pagination`.
+- **[Pinned rows](/features/pinned-rows).** `pinnedTopRows` and `pinnedBottomRows` stay in view while the rest scroll.
+- **[Cell menu](/features/header-menu).** `cellContextMenu` opens a right-click menu on cells (also `Shift+F10`): copy, copy with headers, filter by value, pin, autosize and export. Extend it with `getContextMenuItems` (`kind: 'cell'`).
+- `fetchPage` and `fetchGroups` receive `pageIndex` in every mode.
+- Fixes: the focused row is never hidden under the sticky header, pinned rows or the totals row; `ref.copySelection` works when passed straight to `onClick`.
+
+## 1.1.1
+
+_2026-12-11_
+
+- A server that keeps returning an empty page with the same `nextCursor` now stops paging with an error and **Retry** in every mode. Cursors are compared by value.
+- `row.toggleExpanded()` on a server grouping "load more" row no longer changes "Expand all".
+
+## 1.1.0
+
+_2026-12-11_
+
+- New locale key `serverCursorStuck` for the "server keeps returning the same page" message.
+- Headless: TanStack's `row.toggleExpanded()` now opens and closes server groups after "Expand all".
+
+## 1.0.0
+
+_2026-12-11_
+
+The API is stable. 1.0 removes the names 0.6 deprecated; the [upgrade guide](/versioning) lists each one. Saved configs from any earlier version still load.
+
+## 0.6.0
+
+_2026-12-11_
+
+Settled the names 1.0 freezes: spelled-out number filter ops (`equals`, `lessThan`, …), renamed props (`onColumnOrderChange`, `cellSelection`, `loadMoreThreshold`, …), `ref.selectAll({ acrossPages: true })`, and `ref.expandAll()` covering row groups. Old names kept working until 1.0. Stored configs moved to `schemaVersion: 2` and upgrade automatically.
+
+## 0.5.0
+
+_2026-12-11_
+
+Getting ready for 1.0: typed cursors in `fetchPage`, a library `schemaVersion` in saved configs (separate from your `configVersion`), `grid.history` for one undo timeline in headless code, `ref.canUndo()` / `ref.canRedo()`, and every instance type exported. Master-detail fixes.
+
+## 0.4.0
+
+_2026-12-11_
+
+[Master-detail](/advanced/master-detail): `renderDetail` expands a row into a panel with anything in it, including a nested grid. `hasDetail`, single or multiple open panels, `Alt+Enter` from the keyboard.
+
+## 0.3.0
+
+_2026-12-11_
+
+[Cell editing](/advanced/cell-editing): built-in editors, validation, async saves, row editing, paste from spreadsheets, clearing ranges, and undo/redo of edits.
+
+## 0.2.1 – 0.2.5
+
+_2026-12-11_
+
+README and docs site updates (logo, funding links, install commands, screenshots). No code changes.
+
+## 0.2.0
+
+_2026-12-11_
+
+[Row grouping and aggregation](/advanced/row-grouping), on the client and on the server (`fetchGroups`). Exports include rows inside collapsed groups.
+
+## 0.1.1 – 0.1.2
+
+_2026-12-10_
+
+Tree data footer count fix, README links and npm keywords.
+
 ## 0.1.0
 
 _2026-12-10_
