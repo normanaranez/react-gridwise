@@ -9,6 +9,7 @@ import { TREE_COLUMN_ID } from '../tree/treeData';
 import type { OverlayStore, OverlayEntry } from './overlay';
 import { createEditHistory, type EditHistoryEntry } from './editHistory';
 import { planPaste } from './pastePlan';
+import { planFill, type FillBounds } from '../fill/planFill';
 import { parseTsv } from '../range/clipboard';
 import type { CellSelectionBounds } from '@tanstack/react-table';
 import { editorText, emptyValue, parseEditValue, resolveEditor, valuesEqual, type EditorKind } from './parse';
@@ -55,6 +56,12 @@ export interface EditingInternal<TData extends RowData> extends GridEditingApi<T
   canRedoNow: () => boolean;
   /** Drops the edit redo steps (a newer layout change happened). */
   clearRedo: () => void;
+  /** Rows, data columns, range and focus in the positions paste and fill use. */
+  getRangeContext: () => RangeContext<TData> | undefined;
+  /** Copies the source block over the target (fill handle). Returns the target, or null when nothing was filled. */
+  fill: (source: FillBounds, target: FillBounds) => FillBounds | null;
+  /** `Mod+D`: the selection's first row fills the rest; one cell copies the cell above. Returns the filled block. */
+  fillDown: () => FillBounds | null;
 }
 
 /** What paste and clear act on, in the positions copy uses: rendered rows and data columns. */
@@ -636,6 +643,70 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
     if (cleared) announce(locale.cellsCleared(cleared));
   }, [isEditable, editorOf, applyBatch, announce, locale]);
 
+  const fill = useCallback(
+    (source: FillBounds, target: FillBounds): FillBounds | null => {
+      const ctx = argsRef.current.getRangeContext?.();
+      if (!ctx) return null;
+      let skipped = 0;
+      const edits: CellEditParams<TData>[] = [];
+      for (const cell of planFill(source, target)) {
+        const row = ctx.rows[cell.rowIndex];
+        const from = ctx.rows[cell.fromRowIndex];
+        const columnId = ctx.columnIds[cell.columnIndex];
+        const fromColumnId = ctx.columnIds[cell.fromColumnIndex];
+        if (!row || !from || !columnId || !fromColumnId) continue;
+        const a = argsRef.current;
+        // A group row's cells show aggregates, not values to copy.
+        if (!isEditable(row, columnId) || a.isGroupRow(from) || a.isServerNode(from.original)) {
+          skipped++;
+          continue;
+        }
+        const value = from.getValue(fromColumnId);
+        let newValue: unknown;
+        if (fromColumnId === columnId) {
+          // Same column: the value as is, still checked by the column's validate.
+          const meta = argsRef.current.getColumnInfo(columnId)?.meta ?? {};
+          if (meta.validate?.(value, row.original)) {
+            skipped++;
+            continue;
+          }
+          newValue = value;
+        } else {
+          // Another column: through text, parsed by that column's editor, as paste does.
+          const parsed = pasteValue(row, columnId, editorText(value, editorOf(fromColumnId), locale.code));
+          if (!parsed) {
+            skipped++;
+            continue;
+          }
+          newValue = parsed.value;
+        }
+        const oldValue = row.getValue(columnId);
+        if (valuesEqual(oldValue, newValue)) continue;
+        edits.push({ row: row.original, rowId: row.id, columnId, oldValue, newValue, source: 'fill' });
+      }
+      if (edits.length) {
+        void applyBatch(edits, true);
+        announce(locale.cellsFilled(edits.length));
+      }
+      if (skipped) announce(locale.pasteSkipped(skipped));
+      return edits.length ? target : null;
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isEditable, pasteValue, editorOf, applyBatch, announce, locale],
+  );
+
+  const fillDown = useCallback((): FillBounds | null => {
+    const ctx = argsRef.current.getRangeContext?.();
+    if (!ctx) return null;
+    if (ctx.bounds && ctx.bounds.maxRowIndex > ctx.bounds.minRowIndex) {
+      return fill({ ...ctx.bounds, maxRowIndex: ctx.bounds.minRowIndex }, ctx.bounds);
+    }
+    const f = ctx.focused;
+    if (!f || f.rowIndex === 0) return null;
+    const above = { minRowIndex: f.rowIndex - 1, maxRowIndex: f.rowIndex - 1, minColumnIndex: f.columnIndex, maxColumnIndex: f.columnIndex };
+    return fill(above, { ...above, maxRowIndex: f.rowIndex });
+  }, [fill]);
+
   const clearError = useCallback((rowId: string, columnId: string) => setErrors((e) => e.delete(keyOf(rowId, columnId))), [setErrors]);
 
   const hasEditableColumns = args.columnIds.some((id) => !!args.getColumnInfo(id)?.meta.editable);
@@ -680,9 +751,12 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
       canUndoNow: () => history.peekUndoSeq() !== undefined || argsRef.current.configHistory?.peekUndoSeq() !== undefined,
       canRedoNow: () => history.peekRedoSeq() !== undefined || argsRef.current.configHistory?.peekRedoSeq() !== undefined,
       clearRedo: history.clearRedo,
+      getRangeContext: () => argsRef.current.getRangeContext?.(),
+      fill,
+      fillDown,
     }),
     // store.version: statuses come from the store, so the API object changes with it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, state, isEditable, start, stop, commit, setDraft, applyBatch, editorOf, hasEditableColumns, clearError, announce, toggle, undo, redo, history, paste, clear, store.version, args.configHistory?.canUndo, args.configHistory?.canRedo],
+    [mode, state, isEditable, start, stop, commit, setDraft, applyBatch, editorOf, hasEditableColumns, clearError, announce, toggle, undo, redo, history, paste, clear, fill, fillDown, store.version, args.configHistory?.canUndo, args.configHistory?.canRedo],
   );
 }

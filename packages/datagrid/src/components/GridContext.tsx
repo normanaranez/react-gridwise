@@ -7,6 +7,7 @@ import type { DataGridProps } from '../types';
 import type { ClassNameSlot, ContextMenuItem, ContextMenuParams, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
 import type { CellMenuTarget } from '../features/menu/CellMenu';
+import type { FillUi } from '../features/fill/useFillHandle';
 
 export interface GridUiContextValue<TData extends RowData = RowData> {
   grid: DataGridInstance<TData>;
@@ -39,6 +40,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   copyRange: (withHeaders: boolean) => Promise<string>;
   /** Opens the cell menu (`cellContextMenu`). */
   openCellMenu: (target: CellMenuTarget) => void;
+  /** Fill handle state (`fillHandle`). */
+  fill: FillUi;
   exportProgress: { loaded: number; total?: number } | null;
   cancelExport: () => void;
   exportMenuOpen: boolean;

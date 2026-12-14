@@ -30,6 +30,10 @@ export interface CellProps<TData extends RowData> {
   editorActive?: boolean;
   editStatus?: 'saving' | 'saved' | undefined;
   editError?: string | undefined;
+  /** This cell shows the fill handle. */
+  fillCorner?: boolean;
+  /** A fill drag would write into this cell. */
+  fillPreview?: boolean;
 }
 
 function CellInner<TData extends RowData>({
@@ -46,6 +50,8 @@ function CellInner<TData extends RowData>({
   editorActive,
   editStatus,
   editError,
+  fillCorner,
+  fillPreview,
 }: CellProps<TData>) {
   const ui = useGridUi<TData>();
   const { grid } = ui;
@@ -106,6 +112,7 @@ function CellInner<TData extends RowData>({
       data-editing={(editing && editor !== 'checkbox') || undefined}
       data-edit-status={editStatus === 'saving' ? 'saving' : undefined}
       data-edit-error={editError ? true : undefined}
+      data-fill={fillPreview || undefined}
       aria-busy={editStatus === 'saving' || undefined}
       aria-invalid={editError && !editing ? true : undefined}
       onMouseDown={editing ? undefined : onMouseDown}
@@ -116,7 +123,8 @@ function CellInner<TData extends RowData>({
           : undefined
       }
       onMouseEnter={(e) => {
-        if (grid.table._isSelectingCells) cell.getSelectionExtendHandler()(e);
+        if (ui.fill.dragging) ui.fill.over(cell.row.id, column.id);
+        else if (grid.table._isSelectingCells) cell.getSelectionExtendHandler()(e);
       }}
       onClick={(e) => ui.props.onCellClick?.({ row: cell.row, columnId: column.id, value, event: e })}
       onContextMenu={(e) => {
@@ -131,7 +139,7 @@ function CellInner<TData extends RowData>({
           ui.openCellMenu({ rowId: cell.row.id, columnId: column.id, anchor: e.currentTarget });
         }
       }}
-      className={`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]} ${ui.classNames.cell ?? ''}`}
+      className={`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]}${fillCorner ? ' relative' : ''} ${ui.classNames.cell ?? ''}`}
       style={{ width, minHeight: rowHeight }}
     >
       {editing && editor !== 'checkbox' ? (
@@ -139,6 +147,15 @@ function CellInner<TData extends RowData>({
       ) : (
         <div className={`dg-cell-content min-w-0 truncate ${textAlign[align]}`}>{content}</div>
       )}
+      {fillCorner ? (
+        // Mouse only: the keyboard fills with Mod+D.
+        <span
+          aria-hidden
+          data-dg-fill-handle=""
+          onMouseDown={ui.fill.start}
+          className={`dg-fill-handle absolute end-0 bottom-0 z-10 size-[7px] cursor-crosshair border border-dg-bg bg-dg-accent ${ui.classNames.fillHandle ?? ''}`}
+        />
+      ) : null}
       {editError && !editing ? (
         <span className="ms-1 shrink-0 text-dg-danger" role="img" aria-label={editError} title={editError}>
           ⚠

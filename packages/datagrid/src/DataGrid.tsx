@@ -50,6 +50,7 @@ import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
+import { useFillHandle } from './features/fill/useFillHandle';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
@@ -692,12 +693,26 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
   };
 
+  const fill = useFillHandle(table, editing, !!props.fillHandle);
+  const fillDown = () => {
+    const filled = editing.fillDown();
+    const c = filled && editing.getRangeContext();
+    const first = c && filled && c.rows[filled.minRowIndex];
+    const last = c && filled && c.rows[filled.maxRowIndex];
+    const firstColumn = c && filled && c.columnIds[filled.minColumnIndex];
+    const lastColumn = c && filled && c.columnIds[filled.maxColumnIndex];
+    if (first && last && firstColumn && lastColumn) {
+      table.selectCellRange({ anchorRowId: first.id, anchorColumnId: firstColumn, focusRowId: last.id, focusColumnId: lastColumn });
+    }
+  };
+
   useGridHotkeys(rootRef, scrollRef, props.hotkeys, {
     navigate,
     editable: editing.hasEditableColumns,
     actions: {
       copy: () => void copySelection(),
       ...(editing.hasEditableColumns ? { clearCells: () => editing.clear() } : {}),
+      ...(editing.hasEditableColumns && props.fillHandle ? { fillDown } : {}),
       selectAll: () => table.selectAllCells(),
       toggleRowSelection: () => {
         const f = table.getFocusedCell();
@@ -847,6 +862,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     moveRowEditor,
     copyRange: copySelection,
     openCellMenu: setCellMenu,
+    fill,
     exportData,
     exportProgress,
     cancelExport: () => exportAbort.current?.abort(),

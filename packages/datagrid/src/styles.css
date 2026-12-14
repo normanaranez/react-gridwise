@@ -87,6 +87,11 @@
   .dg-cell[data-col-id^='__'] {
     padding-inline: 0;
   }
+  .dg-cell[data-fill='true'] {
+    background-color: var(--dg-range-bg);
+    outline: 1px dashed var(--dg-range-border);
+    outline-offset: -2px;
+  }
   .dg-cell[data-range='true'] {
     background-color: var(--dg-range-bg);
   }

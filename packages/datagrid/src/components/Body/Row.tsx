@@ -18,7 +18,7 @@ export interface RowProps<TData extends RowData> {
 }
 
 function RegionCells<TData extends RowData>({ row, columns }: { row: GridRow<TData>; columns: GridColumn<TData>[] }) {
-  const { grid, layout, dynamicRowHeight, rowHeight } = useGridUi<TData>();
+  const { grid, layout, dynamicRowHeight, rowHeight, fill } = useGridUi<TData>();
   const edit = grid.editing as EditingInternal<TData>;
   const editsOn = edit.hasEditableColumns;
   const active = edit.active;
@@ -39,6 +39,8 @@ function RegionCells<TData extends RowData>({ row, columns }: { row: GridRow<TDa
             edges={selected ? cell.getSelectionEdges() : null}
             rowHeight={dynamicRowHeight ? rowHeight : undefined}
             width={column.getSize()}
+            {...(fill.corner?.rowId === row.id && fill.corner.columnId === column.id ? { fillCorner: true } : {})}
+            {...(fill.dragging && fill.isPreview(row.id, column.id) ? { fillPreview: true } : {})}
             {...(editsOn
               ? {
                   editable: edit.isEditable(row, column.id),

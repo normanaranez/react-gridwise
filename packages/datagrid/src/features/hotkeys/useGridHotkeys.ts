@@ -123,7 +123,7 @@ export function useGridHotkeys<TData extends RowData>(
     const hotkey = bindings[action];
     const handler = handlers.actions[action];
     if (!hotkey || !handler) continue;
-    const bodyOnly = action === 'toggleRowSelection' || action === 'copy' || action === 'selectAll' || action === 'paste' || action === 'clearCells';
+    const bodyOnly = action === 'toggleRowSelection' || action === 'copy' || action === 'selectAll' || action === 'paste' || action === 'clearCells' || action === 'fillDown';
     definitions.push({
       hotkey: hotkey as UseHotkeyDefinition['hotkey'],
       callback: run(handler),
