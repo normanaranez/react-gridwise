@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import type { Density } from '../../types';
+import type { Density, ToolbarControls } from '../../types';
 import { useGridUi } from '../GridContext';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 import { GlobalSearch } from '../../features/filter/GlobalSearch';
@@ -12,13 +12,32 @@ import { IconColumns, IconDownload, IconKeyboard, IconRedo, IconUndo, IconViews 
 const iconBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-dg px-2 text-dg-text hover:bg-dg-hover disabled:opacity-40 aria-pressed:bg-dg-hover aria-expanded:bg-dg-hover';
 
+const DEFAULT_CONTROLS: Required<ToolbarControls> = {
+  search: true,
+  undoRedo: false,
+  density: false,
+  export: false,
+  shortcuts: false,
+  sidebarToggle: false,
+};
+
 /** Search, views, undo/redo, density, export, shortcuts and the sidebar toggle. */
-export function Toolbar({ sidebarEnabled, viewsEnabled }: { sidebarEnabled: boolean; viewsEnabled: boolean }) {
+export function Toolbar({
+  controls: controlsProp,
+  sidebarEnabled,
+  viewsEnabled,
+}: {
+  controls?: ToolbarControls;
+  sidebarEnabled: boolean;
+  viewsEnabled: boolean;
+}) {
   const ui = useGridUi();
+  const controls = { ...DEFAULT_CONTROLS, ...controlsProp };
   const { grid, formatHotkey } = ui;
   // Undo and redo cover edits and layout changes on one timeline.
   const editing = grid.editing as EditingInternal<Record<string, unknown>>;
   const t = grid.locale;
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const exportRef = useRef<HTMLButtonElement>(null);
   const viewsRef = useRef<HTMLButtonElement>(null);
   const [viewsOpen, setViewsOpen] = useState(false);
@@ -29,8 +48,8 @@ export function Toolbar({ sidebarEnabled, viewsEnabled }: { sidebarEnabled: bool
   const active = grid.views.activeView;
 
   return (
-    <div role="toolbar" aria-label={t.grid} className={`flex flex-wrap items-center gap-1 border-b border-dg-border p-2 ${ui.classNames.toolbar ?? ''}`}>
-      <GlobalSearch />
+    <div ref={toolbarRef} role="toolbar" aria-label={t.grid} className={`flex flex-wrap items-center gap-1 border-b border-dg-border p-2 ${ui.classNames.toolbar ?? ''}`}>
+      {controls.search ? <GlobalSearch /> : null}
       <div className="flex-1" />
       {viewsEnabled ? (
         <>
@@ -53,39 +72,50 @@ export function Toolbar({ sidebarEnabled, viewsEnabled }: { sidebarEnabled: bool
           </Popover>
         </>
       ) : null}
-      <button type="button" className={iconBtn} aria-label={t.undo} title={title(t.undo, 'undo')} disabled={!editing.canUndo} onClick={editing.undo}>
-        <IconUndo />
-      </button>
-      <button type="button" className={iconBtn} aria-label={t.redo} title={title(t.redo, 'redo')} disabled={!editing.canRedo} onClick={editing.redo}>
-        <IconRedo />
-      </button>
-      <select
-        aria-label={t.density}
-        className="h-8 rounded-dg border border-dg-input-border bg-dg-input px-2"
-        value={grid.config.density ?? 'standard'}
-        onChange={(e) => grid.actions.setDensity(e.target.value as Density)}
-      >
-        <option value="compact">{t.densityCompact}</option>
-        <option value="standard">{t.densityStandard}</option>
-        <option value="comfortable">{t.densityComfortable}</option>
-      </select>
-      <button
-        ref={exportRef}
-        type="button"
-        className={iconBtn}
-        aria-haspopup="dialog"
-        aria-expanded={ui.exportMenuOpen}
-        title={title(t.export, 'export')}
-        onClick={() => ui.setExportMenuOpen(!ui.exportMenuOpen)}
-      >
-        <IconDownload />
-        <span>{t.export}</span>
-      </button>
-      <ExportMenu anchor={exportRef.current} open={ui.exportMenuOpen} onClose={() => ui.setExportMenuOpen(false)} />
-      <button type="button" className={iconBtn} aria-label={t.shortcuts} title={title(t.shortcuts, 'help')} onClick={ui.openShortcuts}>
-        <IconKeyboard />
-      </button>
-      {sidebarEnabled ? (
+      {controls.undoRedo ? (
+        <>
+          <button type="button" className={iconBtn} aria-label={t.undo} title={title(t.undo, 'undo')} disabled={!editing.canUndo} onClick={editing.undo}>
+            <IconUndo />
+          </button>
+          <button type="button" className={iconBtn} aria-label={t.redo} title={title(t.redo, 'redo')} disabled={!editing.canRedo} onClick={editing.redo}>
+            <IconRedo />
+          </button>
+        </>
+      ) : null}
+      {controls.density ? (
+        <select
+          aria-label={t.density}
+          className="h-8 rounded-dg border border-dg-input-border bg-dg-input px-2"
+          value={grid.config.density ?? 'standard'}
+          onChange={(e) => grid.actions.setDensity(e.target.value as Density)}
+        >
+          <option value="compact">{t.densityCompact}</option>
+          <option value="standard">{t.densityStandard}</option>
+          <option value="comfortable">{t.densityComfortable}</option>
+        </select>
+      ) : null}
+      {controls.export ? (
+        <button
+          ref={exportRef}
+          type="button"
+          className={iconBtn}
+          aria-haspopup="dialog"
+          aria-expanded={ui.exportMenuOpen}
+          title={title(t.export, 'export')}
+          onClick={() => ui.setExportMenuOpen(!ui.exportMenuOpen)}
+        >
+          <IconDownload />
+          <span>{t.export}</span>
+        </button>
+      ) : null}
+      {/* The export shortcut opens the menu even when its button is hidden; it then hangs off the toolbar. */}
+      <ExportMenu anchor={exportRef.current ?? toolbarRef.current} open={ui.exportMenuOpen} onClose={() => ui.setExportMenuOpen(false)} />
+      {controls.shortcuts ? (
+        <button type="button" className={iconBtn} aria-label={t.shortcuts} title={title(t.shortcuts, 'help')} onClick={ui.openShortcuts}>
+          <IconKeyboard />
+        </button>
+      ) : null}
+      {sidebarEnabled && controls.sidebarToggle ? (
         <button
           type="button"
           className={iconBtn}

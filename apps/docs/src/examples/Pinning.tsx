@@ -1,6 +1,7 @@
 import { DataGrid } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { people } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(500);
 
@@ -10,6 +11,7 @@ export default function Pinning() {
   return (
     <div style={{ maxWidth: 760 }}>
       <DataGrid
+        toolbarControls={allToolbarControls}
         columns={groupedPersonColumns}
         data={data}
         getRowId={(r) => r.id}

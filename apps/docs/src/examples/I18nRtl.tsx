@@ -1,6 +1,7 @@
 import { DataGrid, type GridLocale } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(300);
 
@@ -18,6 +19,7 @@ const ar: Partial<GridLocale> = {
 export default function I18nRtl() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={personColumns}
       data={data}
       getRowId={(r) => r.id}

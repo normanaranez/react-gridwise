@@ -1,6 +1,7 @@
 import { DataGrid, type GridView } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(500);
 
@@ -35,6 +36,7 @@ const views: GridView[] = [
 export default function SavedViews() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={personColumns}
       data={data}
       getRowId={(r) => r.id}

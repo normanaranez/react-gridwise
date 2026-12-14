@@ -43,6 +43,7 @@ export const nav: NavSection[] = [
       { slug: 'features/row-drag', title: 'Row Drag', keywords: 'drag drop reorder move rows priority tree re-parent' },
       { slug: 'features/alignment', title: 'Alignment', keywords: 'left center right' },
       { slug: 'features/sidebar', title: 'Columns Sidebar', keywords: 'tool panel visibility' },
+      { slug: 'features/toolbar', title: 'Toolbar', keywords: 'toolbar controls search undo redo density export shortcuts sidebar toggle buttons' },
       { slug: 'features/persistence', title: 'Config Persistence', keywords: 'save layout undo redo localStorage' },
       { slug: 'features/saved-views', title: 'Saved Views', keywords: 'views layouts' },
       { slug: 'features/error-handling', title: 'Error Handling', keywords: 'error boundary retry' },

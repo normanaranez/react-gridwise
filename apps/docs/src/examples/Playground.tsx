@@ -3,6 +3,7 @@ import { DataGrid, themes, type ThemeName } from '@gridwise/react';
 import { groupedPersonColumns, personColumns } from './columns';
 import { fetchPeople, people } from './mockApi';
 import { CodeBlock } from '../components/CodeBlock';
+import { allToolbarControls } from './toolbar';
 
 const smallData = people(1000);
 
@@ -44,6 +45,7 @@ function toCode(o: Options): string {
     o.cellSelection && 'cellSelection',
     o.floatingFilters && 'floatingFilters',
     !o.showToolbar && 'showToolbar={false}',
+    o.showToolbar && 'toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }}',
     !o.sidebar && 'sidebar={{ enabled: false }}',
     o.theme !== 'default' && `theme={themes.${o.theme}}`,
     o.dir === 'rtl' && 'dir="rtl"',
@@ -97,6 +99,7 @@ export default function Playground() {
         </label>
       </fieldset>
       <DataGrid
+        toolbarControls={allToolbarControls}
         key={`${o.infinite}-${o.grouped}-${o.checkboxSelection}`}
         columns={o.grouped ? groupedPersonColumns : personColumns}
         {...(o.infinite ? { fetchPage: fetchPeople } : { data: smallData })}

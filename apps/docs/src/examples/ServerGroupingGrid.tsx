@@ -1,5 +1,6 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { currency, fetchPeople, mockFetchGroups, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const usd = currency();
 
@@ -25,6 +26,7 @@ const columns: GridColumnDef<Person>[] = [
 export default function ServerGroupingGrid() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={columns}
       fetchPage={fetchPeople}
       fetchGroups={mockFetchGroups}

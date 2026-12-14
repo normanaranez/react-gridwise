@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/react';
+import { allToolbarControls } from './toolbar';
 
 interface Line {
   id: string;
@@ -46,5 +47,5 @@ export default function SpreadsheetEditing() {
     );
   };
 
-  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} cellSelection onCellsEdit={onCellsEdit} />;
+  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} cellSelection onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} />;
 }

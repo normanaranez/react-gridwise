@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { currency, ordersFor, people, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const usd = currency();
 const rows = people(100).map((p) => ({ ...p, orderCount: ordersFor(p.id).length }));
@@ -18,6 +19,7 @@ export default function MasterDetailSingle() {
   return (
     <div style={{ display: 'grid', gap: 8 }}>
       <DataGrid
+        toolbarControls={allToolbarControls}
         columns={columns}
         data={rows}
         getRowId={(r) => r.id}

@@ -1,4 +1,5 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
+import { allToolbarControls } from './toolbar';
 
 interface Employee {
   id: string;
@@ -35,6 +36,7 @@ const columns: GridColumnDef<Employee>[] = [
 export default function TreeDataOrgChart() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={columns}
       data={employees}
       getRowId={(r) => r.id}

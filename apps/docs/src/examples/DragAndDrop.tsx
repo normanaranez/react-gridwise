@@ -1,6 +1,7 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { people, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(300);
 
@@ -14,6 +15,7 @@ const columns: GridColumnDef<Person>[] = [
 export default function DragAndDrop() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={columns}
       data={data}
       getRowId={(r) => r.id}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DataGrid, type CellEditorProps, type CellEditParams, type GridColumnDef } from '@gridwise/react';
 import { people, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 /** A 0–5 rating slider. Enter saves, Escape cancels, Tab saves and moves on. */
 function RatingEditor({ value, onChange, onCommit, onCancel, ariaLabel }: CellEditorProps) {
@@ -53,5 +54,5 @@ export default function CustomEditor() {
   const [rows, setRows] = useState(() => people(50));
   const onCellEdit = ({ rowId, columnId, newValue }: CellEditParams<Person>) =>
     setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, [columnId]: newValue } : r)));
-  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={380} onCellEdit={onCellEdit} />;
+  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={380} onCellEdit={onCellEdit} toolbarControls={allToolbarControls} />;
 }

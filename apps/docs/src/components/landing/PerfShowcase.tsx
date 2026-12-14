@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { DataGrid, type DataGridRef, type GridColumnDef } from '@gridwise/react';
 import { ExampleFrame } from '../DocsSettings';
 import { Reveal } from './Reveal';
+import { allToolbarControls } from '../../examples/toolbar';
 
 interface Tick {
   id: number;
@@ -153,7 +154,7 @@ export function PerfShowcase() {
         <Reveal delay={1} className="relative">
           {data ? (
             <ExampleFrame>
-              <DataGrid ref={grid} columns={columns} data={data} getRowId={(r) => String(r.id)} height={460} aria-label="Performance test grid" />
+              <DataGrid ref={grid} columns={columns} data={data} getRowId={(r) => String(r.id)} height={460} aria-label="Performance test grid" toolbarControls={allToolbarControls} />
             </ExampleFrame>
           ) : (
             <div className="gw-card flex h-[460px] flex-col items-center justify-center gap-2 p-6 text-center">

@@ -1,6 +1,7 @@
 import { DataGrid } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { people } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(300);
 
@@ -9,6 +10,7 @@ const data = people(300);
 export default function Sidebar() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={groupedPersonColumns}
       data={data}
       getRowId={(r) => r.id}

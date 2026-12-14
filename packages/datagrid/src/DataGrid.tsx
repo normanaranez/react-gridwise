@@ -912,7 +912,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const moreThanLoaded = data.hasNextPage || (data.totalCount !== undefined && data.totalCount > rows.length);
 
   const defaultToolbar = showToolbar ? (
-    <Toolbar sidebarEnabled={sidebarEnabled} viewsEnabled={!!props.storage || !!props.views?.length || (sidebar?.tabs?.includes('views') ?? false)} />
+    <Toolbar controls={props.toolbarControls} sidebarEnabled={sidebarEnabled} viewsEnabled={!!props.storage || !!props.views?.length || (sidebar?.tabs?.includes('views') ?? false)} />
   ) : null;
 
   return (

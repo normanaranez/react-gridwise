@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DataGrid } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(500);
 
@@ -12,6 +13,7 @@ export default function RowSelection() {
   return (
     <div>
       <DataGrid
+        toolbarControls={allToolbarControls}
         columns={personColumns}
         data={data}
         getRowId={(r) => r.id}

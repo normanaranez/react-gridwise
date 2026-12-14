@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/react';
 import { currency, people, savePerson, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const usd = currency();
 const DEPARTMENTS = ['Design', 'Engineering', 'Finance', 'Legal', 'Marketing', 'Operations', 'Sales', 'Support'];
@@ -50,5 +51,5 @@ export default function CellEditing() {
     if (latest.current.get(key) === n) setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, [columnId]: newValue } : r)));
   };
 
-  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} onCellEdit={onCellEdit} />;
+  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} onCellEdit={onCellEdit} toolbarControls={allToolbarControls} />;
 }
