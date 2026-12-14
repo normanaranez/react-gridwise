@@ -1,5 +1,19 @@
 # @normanaranez/react-gridwise
 
+## 2.0.0
+
+### Major Changes
+
+- [#40](https://github.com/normanaranez/react-gridwise/pull/40) [`e7cb797`](https://github.com/normanaranez/react-gridwise/commit/e7cb797e14fab1cbcc5ff23a0a68ee3a790f8167) Thanks [@normanaranez](https://github.com/normanaranez)! - New `toolbarControls` prop chooses which built-in toolbar controls show: `search`, `undoRedo`, `density`, `export`, `shortcuts` and `sidebarToggle`.
+  
+  **Breaking:** the toolbar now shows only the search box by default. To get the 1.x toolbar back, pass:
+  
+  ```tsx
+  <DataGrid toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }} />
+  ```
+  
+  Keyboard shortcuts keep working whether or not their button shows. See [Toolbar](https://normanaranez.github.io/react-gridwise/features/toolbar).
+
 ## 1.3.1
 
 ### Patch Changes
