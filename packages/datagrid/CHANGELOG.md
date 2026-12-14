@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 1.3.1
+
+### Patch Changes
+
+- [#37](https://github.com/normanaranez/react-gridwise/pull/37) [`e597aed`](https://github.com/normanaranez/react-gridwise/commit/e597aeddbacfdd9483c0c424ed8a2a3e8d1f352f) Thanks [@normanaranez](https://github.com/normanaranez)! - **GridWise moved to `@gridwise/react`.** This is the same code as 1.3.0, published under the new `@gridwise` npm organization so Vue and Svelte versions can join it later. To switch, run `npm uninstall @normanaranez/react-gridwise && npm install @gridwise/react` and replace `@normanaranez/react-gridwise` with `@gridwise/react` in your imports (including `/headless`, `/react-query` and `/styles.css`). The old package stays at 1.3.0 and gets no more releases.
+
 ## 1.3.0
 
 ### Minor Changes
