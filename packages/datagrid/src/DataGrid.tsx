@@ -49,6 +49,7 @@ import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
+import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
@@ -144,6 +145,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
 
   const pinnedTopCount = props.pinnedTopRows?.length ?? 0;
   const pinnedBottomCount = props.pinnedBottomRows?.length ?? 0;
+  const stacks = useStickyStacks(scrollRef, [pinnedTopCount, pinnedBottomCount, !!props.showFooterTotals, headerRowCount]);
 
   const { rowVirtualizer, columnVirtualizer } = useGridVirtualizer({
     scrollRef,
@@ -157,9 +159,10 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     endPinnedWidth: endWidth,
     columnOverscan,
     isRtl,
-    // The pinned rows sit in the same sticky stacks as the header and the totals row.
-    headerHeight: headerHeight * headerRowCount + pinnedTopCount * rowHeight,
-    footerHeight: (pinnedBottomCount + (props.showFooterTotals ? 1 : 0)) * rowHeight,
+    headerHeight: headerHeight * headerRowCount,
+    // Row offsets start below the top stack, so a row aligned to the bottom must
+    // clear both stacks: the top one pushes it down, the bottom one covers it.
+    footerHeight: stacks.top + stacks.bottom,
   });
 
   const virtualColumns = columnVirtualizer.getVirtualItems();
@@ -927,7 +930,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
             >
               {pinnedTopCount ? (
                 // One sticky block, so the pinned rows sit right under the header whatever its height.
-                <div className="sticky top-0 z-30">
+                <div data-dg-sticky="top" className="sticky top-0 z-30">
                   <Header />
                   <PinnedRows side="top" rowIndexStart={headerRowCount + 1} />
                 </div>
@@ -953,7 +956,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
                 <ErrorState error={data.error} retry={data.retry} {...(props.errorState ? { render: props.errorState } : {})} />
               ) : null}
               {pinnedBottomCount ? (
-                <div className="sticky bottom-0 z-20">
+                <div data-dg-sticky="bottom" className="sticky bottom-0 z-20">
                   <PinnedRows side="bottom" rowIndexStart={headerRowCount + pinnedTopCount + dataRowCount + 1} />
                   {props.showFooterTotals ? <FooterTotals /> : null}
                 </div>
