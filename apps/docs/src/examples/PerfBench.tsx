@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { DataGrid, type DataGridRef } from '@gridwise/react';
 import { allPeople, type Person } from './mockApi';
 import { personColumns } from './columns';
+import { allToolbarControls } from './toolbar';
 
 const data = allPeople();
 
@@ -68,7 +69,7 @@ export default function PerfBench() {
           </output>
         ) : null}
       </div>
-      {mounted ? <DataGrid ref={grid} columns={personColumns} data={data} getRowId={(r) => r.id} height={420} /> : null}
+      {mounted ? <DataGrid ref={grid} columns={personColumns} data={data} getRowId={(r) => r.id} height={420} toolbarControls={allToolbarControls} /> : null}
     </div>
   );
 }

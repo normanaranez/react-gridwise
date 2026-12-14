@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { DataGrid, type GridColumnDef, type DataGridRef } from '@gridwise/react';
+import { allToolbarControls } from './toolbar';
 
 interface FileRow {
   id: string;
@@ -52,6 +53,7 @@ export default function TreeData() {
         </button>
       </div>
       <DataGrid
+        toolbarControls={allToolbarControls}
         ref={ref}
         columns={columns}
         data={files}

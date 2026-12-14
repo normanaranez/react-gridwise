@@ -27,6 +27,16 @@ npm install @gridwise/react
 
 Then replace `@normanaranez/react-gridwise` with `@gridwise/react` in your imports, including `/headless`, `/react-query` and `/styles.css`. The old package keeps working at 1.3.0 but gets no more releases.
 
+## Upgrading to 2.0
+
+The toolbar now shows only the search box. The undo/redo buttons, density picker, export button, shortcuts button and sidebar toggle are off until you turn them on with the new [`toolbarControls`](/features/toolbar) prop. To keep the 1.x toolbar:
+
+```tsx
+<DataGrid toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }} />
+```
+
+Nothing else changed. Their keyboard shortcuts work either way, and a grid with `showToolbar={false}` looks the same as before.
+
 ## Upgrading to 1.3
 
 Nothing to change. 1.3 adds [row drag](/features/row-drag) and the [fill handle](/advanced/fill-handle), both off unless you turn them on. Worth knowing:

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/react';
+import { allToolbarControls } from './toolbar';
 
 interface Node {
   id: string;
@@ -35,6 +36,7 @@ export default function TreeRowDrag() {
   const [nodes, setNodes] = useState(initial);
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={columns}
       data={nodes}
       getRowId={(r) => r.id}

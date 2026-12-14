@@ -1,6 +1,7 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { personColumns } from './columns';
 import { createFetchPeople, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 // Half of the requests fail. Failed pages show a retry button; a broken cell
 // renderer only breaks its own cell.
@@ -21,6 +22,7 @@ const columns: GridColumnDef<Person>[] = [
 export default function ErrorHandling() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={columns}
       fetchPage={flakyFetch}
       getRowId={(r) => r.id}

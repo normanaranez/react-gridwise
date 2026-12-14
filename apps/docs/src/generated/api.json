@@ -954,6 +954,53 @@
       }
     ]
   },
+  "ToolbarControls": {
+    "description": "Which built-in controls the toolbar shows (the `toolbarControls` prop). A key you leave out keeps its default.",
+    "members": [
+      {
+        "name": "search",
+        "type": "boolean",
+        "optional": true,
+        "description": "The quick search box.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "undoRedo",
+        "type": "boolean",
+        "optional": true,
+        "description": "The undo and redo buttons. Their shortcuts work either way.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "density",
+        "type": "boolean",
+        "optional": true,
+        "description": "The density picker (compact, standard, comfortable).",
+        "defaultValue": "false"
+      },
+      {
+        "name": "export",
+        "type": "boolean",
+        "optional": true,
+        "description": "The export button and menu. Its shortcut works either way.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "shortcuts",
+        "type": "boolean",
+        "optional": true,
+        "description": "The keyboard shortcuts button. Its shortcut works either way.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "sidebarToggle",
+        "type": "boolean",
+        "optional": true,
+        "description": "The sidebar toggle. Also needs the sidebar enabled (`sidebar.enabled`). Its shortcut works either way.",
+        "defaultValue": "false"
+      }
+    ]
+  },
   "PaginationState": {
     "description": "Which page is shown and how many rows a page holds (`pagination`).",
     "members": [
@@ -1223,8 +1270,15 @@
         "name": "showToolbar",
         "type": "boolean",
         "optional": true,
-        "description": "Shows the toolbar above the grid (search, views, undo/redo, density, export and the sidebar toggle).",
+        "description": "Shows the toolbar above the grid. Choose its controls with `toolbarControls`.",
         "defaultValue": "true"
+      },
+      {
+        "name": "toolbarControls",
+        "type": "ToolbarControls",
+        "optional": true,
+        "description": "Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and `sidebar.tabs`.",
+        "defaultValue": "{ search: true }"
       },
       {
         "name": "theme",

@@ -1,6 +1,7 @@
 import { DataGrid, type ContextMenuItem, type ContextMenuParams } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people, type Person } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(300);
 
@@ -21,6 +22,7 @@ function getContextMenuItems(params: ContextMenuParams<Person>): ContextMenuItem
 export default function HeaderMenu() {
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={personColumns}
       data={data}
       getRowId={(r) => r.id}

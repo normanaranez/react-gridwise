@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { DataGrid, type GridConfig } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
+import { allToolbarControls } from './toolbar';
 
 const data = people(500);
 
@@ -25,6 +26,7 @@ export default function UrlState() {
   }));
   return (
     <DataGrid
+      toolbarControls={allToolbarControls}
       columns={personColumns}
       data={data}
       getRowId={(r) => r.id}

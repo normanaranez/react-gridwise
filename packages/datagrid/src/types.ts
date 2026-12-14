@@ -554,6 +554,22 @@ export interface SidebarOptions {
   defaultTab?: SidebarTab;
 }
 
+/** Which built-in controls the toolbar shows (the `toolbarControls` prop). A key you leave out keeps its default. */
+export interface ToolbarControls {
+  /** The quick search box. @default true */
+  search?: boolean;
+  /** The undo and redo buttons. Their shortcuts work either way. @default false */
+  undoRedo?: boolean;
+  /** The density picker (compact, standard, comfortable). @default false */
+  density?: boolean;
+  /** The export button and menu. Its shortcut works either way. @default false */
+  export?: boolean;
+  /** The keyboard shortcuts button. Its shortcut works either way. @default false */
+  shortcuts?: boolean;
+  /** The sidebar toggle. Also needs the sidebar enabled (`sidebar.enabled`). Its shortcut works either way. @default false */
+  sidebarToggle?: boolean;
+}
+
 /** Parts of the grid that `classNames` can style. */
 export type ClassNameSlot =
   | 'root'
@@ -699,8 +715,10 @@ export interface DataGridProps<TData extends RowData> {
   copyHeaders?: boolean;
   /** Shows a row of filters under the column headers. @default false */
   floatingFilters?: boolean;
-  /** Shows the toolbar above the grid (search, views, undo/redo, density, export and the sidebar toggle). @default true */
+  /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
   showToolbar?: boolean;
+  /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and `sidebar.tabs`. @default { search: true } */
+  toolbarControls?: ToolbarControls;
 
   /** Theme overrides for this grid. Takes precedence over a surrounding `ThemeProvider`. */
   theme?: ThemeInput;
