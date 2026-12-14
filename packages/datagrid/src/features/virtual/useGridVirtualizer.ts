@@ -18,6 +18,8 @@ export interface GridVirtualizerOptions {
   isRtl: boolean;
   /** Header height, so scrolled-to rows are not hidden under the sticky header. */
   headerHeight: number;
+  /** Height of the sticky stack at the bottom (pinned bottom rows, totals), so scrolled-to rows stay clear of it. */
+  footerHeight?: number;
 }
 
 /**
@@ -40,6 +42,7 @@ export function useGridVirtualizer(options: GridVirtualizerOptions) {
     columnOverscan,
     isRtl,
     headerHeight,
+    footerHeight = 0,
   } = options;
 
   const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
@@ -49,6 +52,7 @@ export function useGridVirtualizer(options: GridVirtualizerOptions) {
     getItemKey: getRowKey,
     overscan,
     scrollPaddingStart: headerHeight,
+    scrollPaddingEnd: footerHeight,
     initialRect: { width: 1024, height: 600 },
     ...(dynamicRowHeight
       ? { measureElement: (el: HTMLDivElement) => el.getBoundingClientRect().height }

@@ -46,6 +46,8 @@ export function useInfiniteRows<TData>(options: {
   groupKeys?: string[];
   /** The error text when an empty page's `nextCursor` doesn't move (`locale.serverCursorStuck`). */
   stuckCursorMessage: string;
+  /** Pagination: load only this page, replacing the rows, instead of appending pages as the user scrolls. */
+  paged?: { pageIndex: number };
 }): InfiniteRowsApi<TData> {
   const { pageSize, query, enabled = true, groupKeys = EMPTY_KEYS } = options;
   const fetchPage = enabled ? options.fetchPage : undefined;
@@ -72,6 +74,11 @@ export function useInfiniteRows<TData>(options: {
   fetchRef.current = fetchPage;
   const stuckRef = useRef(options.stuckCursorMessage);
   stuckRef.current = options.stuckCursorMessage;
+  const pagedIndex = options.paged?.pageIndex;
+  const pagedRef = useRef(pagedIndex);
+  pagedRef.current = pagedIndex;
+  // Pagination: the cursor that leads to each page, learnt from the page before it.
+  const cursors = useRef(new Map<number, unknown>());
 
   const load = useCallback(
     (first: boolean) => {
@@ -81,17 +88,22 @@ export function useInfiniteRows<TData>(options: {
       inFlight.current?.abort();
       const controller = new AbortController();
       inFlight.current = controller;
+      const paged = pagedRef.current;
       const gen = first ? ++generation.current : generation.current;
       if (first) cursor.current = undefined;
+      if (paged !== undefined) cursor.current = cursors.current.get(paged);
       setState((s) =>
         first
-          ? { rows: [], status: 'loading', error: null, hasNextPage: true, totalCount: undefined, pageCount: 0 }
+          ? // A new page keeps the known total, so the pager doesn't lose "of 3" and its Last button while it loads.
+            { rows: [], status: 'loading', error: null, hasNextPage: true, totalCount: paged !== undefined ? s.totalCount : undefined, pageCount: 0 }
           : { ...s, status: 'loadingMore', error: null },
       );
       const q = queryRef.current;
       const asked = cursor.current;
+      const index = paged ?? (first ? 0 : stateRef.current.pageCount);
       fetcher({
         pageParam: asked,
+        pageIndex: index,
         pageSize,
         sorting: q.sorting,
         columnFilters: q.columnFilters,
@@ -104,7 +116,8 @@ export function useInfiniteRows<TData>(options: {
           if (controller.signal.aborted || gen !== generation.current) return;
           inFlight.current = null;
           // An empty page that points back at itself would be requested forever: show it as a failed load.
-          if (!first && !result.rows.length && result.nextCursor != null && sameCursor(result.nextCursor, asked)) {
+          if (paged !== undefined && result.nextCursor != null) cursors.current.set(paged + 1, result.nextCursor);
+          if (paged === undefined && !first && !result.rows.length && result.nextCursor != null && sameCursor(result.nextCursor, asked)) {
             setState((s) => ({ ...s, status: 'error', error: new Error(stuckRef.current) }));
             return;
           }
@@ -129,7 +142,15 @@ export function useInfiniteRows<TData>(options: {
     [pageSize],
   );
 
-  // First page, and a fresh first page whenever the query changes.
+  // A new query starts over: the cursors learnt for the old one lead elsewhere.
+  const lastQuery = useRef(`${queryKey}|${pageSize}`);
+  // Cursors belong to one query and one page size: with another page size they point into the wrong rows.
+  if (lastQuery.current !== `${queryKey}|${pageSize}`) {
+    lastQuery.current = `${queryKey}|${pageSize}`;
+    cursors.current.clear();
+  }
+
+  // First page, and a fresh first page whenever the query changes (with pagination, the page shown).
   useEffect(() => {
     if (!fetchPage) return;
     load(true);
@@ -138,11 +159,12 @@ export function useInfiniteRows<TData>(options: {
       inFlight.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryKey, fetchPage, load]);
+  }, [queryKey, fetchPage, load, pagedIndex]);
 
   const fetchNextPage = useCallback(() => {
     const s = stateRef.current;
-    if (!s.hasNextPage || s.status === 'error' || inFlight.current) return;
+    // Pages replace each other; the body's "near the end" check must not append the next one.
+    if (pagedRef.current !== undefined || !s.hasNextPage || s.status === 'error' || inFlight.current) return;
     load(false);
   }, [load]);
 

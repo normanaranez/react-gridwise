@@ -270,6 +270,39 @@ describe('useInfiniteRows', () => {
   });
 });
 
+describe('useInfiniteRows: pageIndex', () => {
+  it('infinite scroll passes how many pages have loaded as pageIndex', async () => {
+    const { fetchPage, last } = controllableFetch();
+    const { result } = setup(fetchPage);
+    expect(last().params.pageIndex).toBe(0);
+    await act(async () => last().resolve(page(0, 3, 'c1')));
+    act(() => result.current.fetchNextPage());
+    expect(last().params).toMatchObject({ pageIndex: 1, pageParam: 'c1' });
+  });
+
+  it('paged mode replaces the rows with the page asked for and passes its known cursor', async () => {
+    const { fetchPage, last } = controllableFetch();
+    const { result, rerender } = renderHook(
+      (props: { pageIndex: number }) =>
+        useInfiniteRows<Item>({ fetchPage, pageSize: 3, query: query(), stuckCursorMessage: 'stuck', paged: { pageIndex: props.pageIndex } }),
+      { initialProps: { pageIndex: 0 } },
+    );
+    expect(last().params).toMatchObject({ pageIndex: 0, pageParam: undefined });
+    await act(async () => last().resolve(page(0, 3, 'c1', 9)));
+    rerender({ pageIndex: 1 });
+    expect(last().params).toMatchObject({ pageIndex: 1, pageParam: 'c1' });
+    await act(async () => last().resolve(page(3, 3, 'c2', 9)));
+    expect(result.current.rows.map((r) => r.id)).toEqual([3, 4, 5]);
+    // A page whose cursor isn't known yet gets only its number.
+    rerender({ pageIndex: 3 });
+    expect(last().params).toMatchObject({ pageIndex: 3, pageParam: undefined });
+    // fetchNextPage never appends in paged mode (the body asks for it near the end).
+    const calls = fetchPage.mock.calls.length;
+    act(() => result.current.fetchNextPage());
+    expect(fetchPage.mock.calls.length).toBe(calls);
+  });
+});
+
 describe('isNearEnd', () => {
   it('is true when there are no rows', () => {
     expect(isNearEnd(-1, 0, 10)).toBe(true);

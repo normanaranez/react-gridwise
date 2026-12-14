@@ -20,7 +20,7 @@ export function Header<TData extends RowData>() {
   const topLevelIds = grid.columnTree.map((n) => n.id);
 
   return (
-    <div role="rowgroup" className={`sticky top-0 z-30 bg-dg-header ${ui.classNames.header ?? ''}`} style={{ width: ui.layout.totalWidth }}>
+    <div role="rowgroup" data-dg-sticky="top" className={`sticky top-0 z-30 bg-dg-header ${ui.classNames.header ?? ''}`} style={{ width: ui.layout.totalWidth }}>
         <SortableContext id="siblings:root" items={topLevelIds} strategy={horizontalListSortingStrategy}>
           {Array.from({ length: levels }, (_, level) => (
             <HeaderGroupRow

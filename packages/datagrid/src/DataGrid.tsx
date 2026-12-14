@@ -49,6 +49,10 @@ import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
+import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
+import { Pager } from './features/pagination/Pager';
+import { PinnedRows } from './features/pinnedRows/PinnedRows';
+import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
 import { Announcer, type AnnouncerHandle } from './components/Announcer';
 import type { EditingInternal } from './features/editing/useCellEditing';
 
@@ -139,6 +143,10 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const loadingMore = data.isServer && data.hasNextPage && rows.length > 0 && data.isFetching;
   const rowCount = rows.length + (loadingMore ? LOADING_MORE_ROWS : 0);
 
+  const pinnedTopCount = props.pinnedTopRows?.length ?? 0;
+  const pinnedBottomCount = props.pinnedBottomRows?.length ?? 0;
+  const stacks = useStickyStacks(scrollRef, [pinnedTopCount, pinnedBottomCount, !!props.showFooterTotals, headerRowCount]);
+
   const { rowVirtualizer, columnVirtualizer } = useGridVirtualizer({
     scrollRef,
     rowCount,
@@ -152,6 +160,9 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     columnOverscan,
     isRtl,
     headerHeight: headerHeight * headerRowCount,
+    // Row offsets start below the top stack, so a row aligned to the bottom must
+    // clear both stacks: the top one pushes it down, the bottom one covers it.
+    footerHeight: stacks.top + stacks.bottom,
   });
 
   const virtualColumns = columnVirtualizer.getVirtualItems();
@@ -240,6 +251,21 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     },
     [table],
   );
+
+  // A new page: start at its top, and keep keyboard focus on a row that is on screen.
+  const pageKey = grid.pagination ? `${grid.pagination.pageIndex}:${grid.pagination.pageSize}` : '';
+  const lastPageKey = useRef(pageKey);
+  // Read during render: by the time the effect runs, the focused row has left the DOM and taken focus with it.
+  const gridHadFocus = useRef(false);
+  if (lastPageKey.current !== pageKey) gridHadFocus.current = !!scrollRef.current?.contains(document.activeElement);
+  useEffect(() => {
+    if (lastPageKey.current === pageKey) return;
+    lastPageKey.current = pageKey;
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    const cell = table.getFocusedCell();
+    const first = rowsRef.current[0];
+    if (cell && first && gridHadFocus.current) focusCell(first.id, cell.column.id, 0);
+  }, [pageKey, table, focusCell]);
 
   /** The next or previous editable cell in display order, wrapping across rows; null at the grid's ends. */
   const nextEditable = useCallback(
@@ -479,7 +505,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
 
   /* ------------------------------ clipboard ------------------------------ */
 
-  const copySelection = useCallback(async (): Promise<string> => {
+  const copySelection = useCallback(async (withHeaders: boolean = copyHeaders): Promise<string> => {
     const bounds = mergeBounds(table.getCellSelectionBounds());
     const indexes = table.getCellSelectionColumnIndexes();
     const byIndex: string[] = [];
@@ -499,7 +525,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           const id = byIndex[cols[ci] as number] as string;
           return row ? getCopyValue(row.getValue(id), row.original, grid.getColumnInfo(id)?.meta) : '';
         },
-        copyHeaders ? (ci) => grid.getLabel(byIndex[cols[ci] as number] as string) : undefined,
+        withHeaders ? (ci) => grid.getLabel(byIndex[cols[ci] as number] as string) : undefined,
       );
       text = toTsv(matrix);
     } else {
@@ -510,7 +536,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
         const matrix: unknown[][] = source.map((row) =>
           cols.map((c) => getCopyValue(row.getValue(c.id), row.original, c.columnDef.meta)),
         );
-        if (copyHeaders) matrix.unshift(cols.map((c) => grid.getLabel(c.id)));
+        if (withHeaders) matrix.unshift(cols.map((c) => grid.getLabel(c.id)));
         text = toTsv(matrix);
       } else {
         const f = table.getFocusedCell();
@@ -627,6 +653,26 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   /* -------------------------------- hotkeys ------------------------------ */
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [cellMenu, setCellMenu] = useState<CellMenuTarget | null>(null);
+  const cellContextMenu = !!props.cellContextMenu;
+  // The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !cellContextMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+      if (!isGridTarget(e.target, el) || editingRef.current.active) return;
+      const f = table.getFocusedCell();
+      const anchor = f
+        ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        : null;
+      if (!f || !anchor) return;
+      e.preventDefault();
+      setCellMenu({ rowId: f.row.id, columnId: f.column.id, anchor });
+    };
+    el.addEventListener('keydown', onKeyDown);
+    return () => el.removeEventListener('keydown', onKeyDown);
+  }, [table, cellContextMenu]);
   const [filterOpenFor, setFilterOpenFor] = useState<string | null>(null);
   const format = useFormatForDisplay();
   const bindings = useMemo(() => resolveHotkeys(props.hotkeys), [props.hotkeys]);
@@ -732,8 +778,9 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           ? grid.selection.selectAllAcrossPages()
           : grid.selection.setRows(grid.allRowIds, true),
       exportData,
-      copySelection,
+      copySelection: () => copySelection(),
       autosizeColumns: autosize,
+      setPagination: (next) => grid.pagination?.setPagination(next),
       scrollToRow: (index) => rowVirtualizer.scrollToIndex(index, { align: 'start' }),
       refresh: data.refresh,
       focus: () => scrollRef.current?.focus(),
@@ -798,6 +845,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     autosize,
     focusCell,
     moveRowEditor,
+    copyRange: copySelection,
+    openCellMenu: setCellMenu,
     exportData,
     exportProgress,
     cancelExport: () => exportAbort.current?.abort(),
@@ -813,6 +862,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const showSidebar = sidebarEnabled && !!config.sidebarOpen;
   const sidebarLeft = sidebar?.position === 'left';
   const isInitialLoading = data.status === 'loading' && rows.length === 0;
+  const dataRowCount = grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length));
   const isEmpty = !isInitialLoading && rows.length === 0 && data.status !== 'error';
   const sel = grid.selection.state;
   const loadedSelected = rows.length > 0 && rows.every((r) => grid.selection.isSelected(r.id));
@@ -861,7 +911,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
               tabIndex={focusedKey ? -1 : 0}
               aria-label={props['aria-label'] ?? locale.grid}
-              aria-rowcount={headerRowCount + (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length))}
+              aria-rowcount={headerRowCount + pinnedTopCount + dataRowCount + pinnedBottomCount}
               aria-colcount={layout.displayColumns.length}
               aria-multiselectable={selectionMode === 'multiple' || undefined}
               aria-busy={data.isFetching || undefined}
@@ -878,7 +928,15 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               className="relative min-w-0 flex-1 overflow-auto outline-none"
               style={{ overflowAnchor: 'none' }}
             >
-              <Header />
+              {pinnedTopCount ? (
+                // One sticky block, so the pinned rows sit right under the header whatever its height.
+                <div data-dg-sticky="top" className="sticky top-0 z-30">
+                  <Header />
+                  <PinnedRows side="top" rowIndexStart={headerRowCount + 1} />
+                </div>
+              ) : (
+                <Header />
+              )}
               {isInitialLoading ? (
                 props.loadingState ? <Loading>{props.loadingState}</Loading> : (
                   <div aria-busy="true" className="relative" style={{ height: rowHeight * 8 }}>
@@ -897,13 +955,25 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
               {data.status === 'error' && rows.length > 0 ? (
                 <ErrorState error={data.error} retry={data.retry} {...(props.errorState ? { render: props.errorState } : {})} />
               ) : null}
-              {props.showFooterTotals ? <FooterTotals /> : null}
+              {pinnedBottomCount ? (
+                <div data-dg-sticky="bottom" className="sticky bottom-0 z-20">
+                  <PinnedRows side="bottom" rowIndexStart={headerRowCount + pinnedTopCount + dataRowCount + 1} />
+                  {props.showFooterTotals ? <FooterTotals /> : null}
+                </div>
+              ) : props.showFooterTotals ? (
+                <FooterTotals />
+              ) : null}
             </div>
             {showSidebar && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} /> : null}
           </div>
           </ColumnDndContext>
+          <Pager />
           <div className="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
-            <span>{footerCount(grid.tree, rows.length, data.totalCount, locale)}</span>
+            <span>
+              {grid.pagination
+                ? locale.rowsCount(grid.pagination.rowCount ?? rows.length, undefined)
+                : footerCount(grid.tree, rows.length, data.totalCount, locale)}
+            </span>
             <span>
               {data.status === 'loadingMore' ? locale.loadingMore : null}
               {grid.selection.count ? ` ${locale.rowsSelected(grid.selection.count)}` : null}
@@ -912,6 +982,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           {editing.hasEditableColumns ? <Announcer ref={announcerRef} /> : null}
           <div ref={setPortal} />
           <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+          {cellMenu ? <CellMenu target={cellMenu} onClose={() => setCellMenu(null)} /> : null}
         </div>
       </GridUiContext.Provider>
     </LocaleProvider>

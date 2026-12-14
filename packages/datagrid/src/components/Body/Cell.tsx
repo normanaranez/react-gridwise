@@ -124,6 +124,12 @@ function CellInner<TData extends RowData>({
           e.preventDefault();
           ui.props.onCellContextMenu({ row: cell.row, columnId: column.id, value, event: e });
         }
+        if (ui.props.cellContextMenu && !isSystemColumn(column.id)) {
+          e.preventDefault();
+          // Outside the selected range, the menu is about this cell: make it the focused one.
+          if (!selected) grid.table.setFocusedCell(cell.row.id, column.id);
+          ui.openCellMenu({ rowId: cell.row.id, columnId: column.id, anchor: e.currentTarget });
+        }
       }}
       className={`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]} ${ui.classNames.cell ?? ''}`}
       style={{ width, minHeight: rowHeight }}

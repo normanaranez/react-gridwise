@@ -38,7 +38,7 @@ export function FooterTotals<TData extends RowData>() {
     );
   };
   return (
-    <div role="rowgroup" className="sticky bottom-0 z-20 border-t-2 border-dg-border bg-dg-header" style={{ width: layout.totalWidth }}>
+    <div role="rowgroup" data-dg-sticky="bottom" className="sticky bottom-0 z-20 border-t-2 border-dg-border bg-dg-header" style={{ width: layout.totalWidth }}>
       <div role="row" className="flex">
         {layout.start.length ? (
           <div className="dg-pinned-start sticky start-0 z-10 flex bg-dg-header" style={{ width: layout.startWidth }}>

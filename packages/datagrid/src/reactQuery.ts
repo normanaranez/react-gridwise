@@ -3,10 +3,11 @@
  * React Query adapter: drives the grid's infinite loading with
  * `useInfiniteQuery`, so pages are cached and shared like any other query.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 import type { ExternalDataSource, FetchPage, FilterItem, SortItem } from './types';
 import type { DataQuery } from './features/infinite/useInfiniteRows';
+import { stableStringify } from './features/persistence/config';
 
 /** Options for `useGridInfiniteQuery`. */
 export interface UseGridInfiniteQueryOptions<TData> {
@@ -41,11 +42,15 @@ export function useGridInfiniteQuery<TData>(options: UseGridInfiniteQueryOptions
   const { queryKey, fetchPage, pageSize = 100, staleTime } = options;
   const [query, setQuery] = useState<DataQuery>({ sorting: [], columnFilters: [], globalFilter: '', grouping: [] });
 
+  // React Query doesn't say which page a cursor is for, so remember it from the page that returned the cursor.
+  const pageOfCursor = useRef(new Map<string, number>());
   const result = useInfiniteQuery({
     queryKey: [...queryKey, query],
-    queryFn: ({ pageParam, signal }) =>
-      fetchPage({
+    queryFn: async ({ pageParam, signal }) => {
+      const pageIndex = pageParam === undefined ? 0 : (pageOfCursor.current.get(stableStringify(pageParam)) ?? 0);
+      const page = await fetchPage({
         pageParam,
+        pageIndex,
         pageSize,
         sorting: query.sorting,
         columnFilters: query.columnFilters,
@@ -53,7 +58,10 @@ export function useGridInfiniteQuery<TData>(options: UseGridInfiniteQueryOptions
         grouping: query.grouping,
         groupKeys: [],
         signal,
-      }),
+      });
+      if (page.nextCursor != null) pageOfCursor.current.set(stableStringify(page.nextCursor), pageIndex + 1);
+      return page;
+    },
     initialPageParam: undefined as unknown,
     getNextPageParam: (last) => (last.nextCursor === null ? undefined : last.nextCursor),
     ...(staleTime === undefined ? {} : { staleTime }),

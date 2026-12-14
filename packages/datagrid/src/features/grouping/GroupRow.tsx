@@ -14,7 +14,8 @@ import { isServerNode } from './serverGroups';
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 
 function GroupCells<TData extends RowData>({ row, columns, first }: { row: GridRow<TData>; columns: GridColumn<TData>[]; first: string | undefined }) {
-  const { grid, rowHeight } = useGridUi<TData>();
+  const ui = useGridUi<TData>();
+  const { grid, rowHeight } = ui;
   const leaves = leafRowsOf(row);
   // Server grouping: the row is a group node from fetchGroups.
   const node = isServerNode(row.original) && row.original.__dgServer === 'group' ? row.original : null;
@@ -80,6 +81,12 @@ function GroupCells<TData extends RowData>({ row, columns, first }: { row: GridR
             tabIndex={focusedColumn === column.id ? 0 : -1}
             onMouseDown={(e) => {
               if (e.button === 0 && column.id !== SELECT_COLUMN_ID) grid.table.setFocusedCell(row.id, column.id);
+            }}
+            onContextMenu={(e) => {
+              if (!ui.props.cellContextMenu || column.id === SELECT_COLUMN_ID) return;
+              e.preventDefault();
+              grid.table.setFocusedCell(row.id, column.id);
+              ui.openCellMenu({ rowId: row.id, columnId: column.id, anchor: e.currentTarget });
             }}
             className={`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border bg-dg-header ${justify[isLabelCell ? 'left' : column.id === SELECT_COLUMN_ID ? 'center' : align]}`}
             style={{ width: column.getSize(), height: rowHeight }}

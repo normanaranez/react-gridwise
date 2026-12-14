@@ -13,6 +13,8 @@ export interface PageState<T> {
   hasMore: boolean;
   status: LoadStatus;
   error: unknown;
+  /** Pages loaded so far; the next request's `pageIndex`. */
+  pages?: number;
 }
 
 export interface ServerGroupCache<TData> {

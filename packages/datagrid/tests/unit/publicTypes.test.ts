@@ -103,3 +103,35 @@ test('1.0 no longer exports the internal helpers deprecated in 0.5', async () =>
     expect(name in headless, name).toBe(false);
   }
 });
+
+test('1.2 pagination, pinned rows and cell menu types are public', async () => {
+  const { en } = await import('../../src');
+  type P = DataGridProps<Item>;
+  const props: Pick<P, 'pagination' | 'pageSizeOptions' | 'onPaginationChange' | 'pinnedTopRows' | 'pinnedBottomRows' | 'cellContextMenu'> = {
+    pagination: true,
+    pageSizeOptions: [10, 20],
+    onPaginationChange: (s: import('../../src').PaginationState) => void s.pageIndex,
+    pinnedTopRows: [{ id: 't' }],
+    pinnedBottomRows: [{ id: 'b' }],
+    cellContextMenu: true,
+  };
+  const pageIndex: FetchPageParams['pageIndex'] = 0;
+  const groupsIndex: import('../../src').FetchGroupsParams['pageIndex'] = 0;
+  const set: import('../../src').DataGridRef<Item>['setPagination'] = (next: Partial<import('../../src').PaginationState>) => void next;
+  const api: Pick<import('../../src').GridPaginationApi, 'pageCount' | 'rowCount' | 'canNextPage' | 'canPreviousPage'> = {
+    pageCount: undefined,
+    rowCount: 3,
+    canNextPage: false,
+    canPreviousPage: false,
+  };
+  const slots: import('../../src').ClassNameSlot[] = ['pager', 'pinnedRow'];
+  expect([props.pagination, pageIndex, groupsIndex, typeof set, api.rowCount, slots.length]).toEqual([true, 0, 0, 'function', 3, 2]);
+  expect(en.pageStatus(3, 12)).toBe('Page 3 of 12');
+  expect(en.pageStatus(3)).toBe('Page 3');
+  expect(en.pageRange(51, 75, 300)).toBe('51–75 of 300');
+  expect(en.pageRange(51, 75)).toBe('51–75');
+  expect(en.filterByValue('Sales')).toBe('Filter by “Sales”');
+  expect([en.copy, en.copyWithHeaders, en.pagination, en.rowsPerPage, en.firstPage, en.previousPage, en.nextPage, en.lastPage]).toEqual([
+    'Copy', 'Copy with headers', 'Pagination', 'Rows per page', 'First page', 'Previous page', 'Next page', 'Last page',
+  ]);
+});

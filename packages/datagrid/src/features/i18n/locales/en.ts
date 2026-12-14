@@ -153,6 +153,24 @@ export interface GridLocale {
   groupBlank: string;
   /** Shown when a server group's rows or subgroups fail to load. */
   groupLoadError: string;
+  /** Cell menu: copies the cell, or the selected range around it. */
+  copy: string;
+  /** Cell menu: copies with the column headers as the first line. */
+  copyWithHeaders: string;
+  /** Cell menu: filters the column to this cell's value. */
+  filterByValue: (value: string) => string;
+  /** Accessible name of the pager. */
+  pagination: string;
+  /** Label of the page-size choice in the pager. */
+  rowsPerPage: string;
+  firstPage: string;
+  previousPage: string;
+  nextPage: string;
+  lastPage: string;
+  /** "Page 3 of 12"; without a page count, "Page 3". */
+  pageStatus: (page: number, pageCount?: number) => string;
+  /** "51–75 of 300"; without a total, "51–75". */
+  pageRange: (from: number, to: number, total?: number) => string;
   /** Shown when the server keeps returning an empty page with the same `nextCursor`, so paging stops. */
   serverCursorStuck: string;
   rowGroups: string;
@@ -336,6 +354,17 @@ export const en: GridLocale = {
   groupRowCount: (count) => `(${count.toLocaleString('en-US')})`,
   groupBlank: '(Blank)',
   groupLoadError: "Couldn't load this group.",
+  copy: 'Copy',
+  copyWithHeaders: 'Copy with headers',
+  filterByValue: (value) => `Filter by “${value}”`,
+  pagination: 'Pagination',
+  rowsPerPage: 'Rows per page',
+  firstPage: 'First page',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  lastPage: 'Last page',
+  pageStatus: (page, pageCount) => (pageCount === undefined ? `Page ${page}` : `Page ${page} of ${pageCount}`),
+  pageRange: (from, to, total) => (total === undefined ? `${from}–${to}` : `${from}–${to} of ${total}`),
   serverCursorStuck: 'The server returned the same page again.',
   rowGroups: 'Row groups',
   rowGroupsEmpty: "Use a column's menu to group by it",
