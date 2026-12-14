@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const columns: GridColumnDef<Person>[] = [
   { accessorKey: 'firstName', header: 'First name' },
@@ -46,6 +46,7 @@ export default function MasterDetailForm() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={columns}
       data={rows}
       getRowId={(r) => r.id}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { currency, fetchOrders, people, type Order, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const usd = currency();
 const customers = people(300);
@@ -49,6 +49,7 @@ function CustomerDetail({ person }: { person: Person }) {
       ) : (
         <DataGrid
           toolbarControls={allToolbarControls}
+          sidebar={allSidebarTabs}
           aria-label={`Orders of ${person.firstName} ${person.lastName}`}
           columns={orderColumns}
           data={orders}
@@ -66,6 +67,7 @@ export default function MasterDetail() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={columns}
       data={customers}
       getRowId={(r) => r.id}

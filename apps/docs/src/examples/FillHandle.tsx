@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/react';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface Task {
   id: string;
@@ -36,5 +36,5 @@ export default function FillHandle() {
         return mine.length ? mine.reduce((acc, e) => ({ ...acc, [e.columnId]: e.newValue }), r) : r;
       }),
     );
-  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} fillHandle onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} />;
+  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} fillHandle onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
 }

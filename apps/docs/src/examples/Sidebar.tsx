@@ -15,7 +15,7 @@ export default function Sidebar() {
       data={data}
       getRowId={(r) => r.id}
       height={460}
-      sidebar={{ position: 'right', tabs: ['columns', 'filters'], defaultTab: 'columns' }}
+      sidebar={{ position: 'right', columns: true, filters: true, views: true, defaultTab: 'columns' }}
       initialConfig={{ sidebarOpen: true }}
     />
   );

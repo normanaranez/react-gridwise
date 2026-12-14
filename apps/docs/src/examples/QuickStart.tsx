@@ -1,6 +1,6 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import '@gridwise/react/styles.css';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 type Employee = {
   id: string;
@@ -36,6 +36,7 @@ export default function Team() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={columns}
       data={rows}
       getRowId={(row) => row.id}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DataGrid, type GridColumnDef, type RowDropEvent } from '@gridwise/react';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 interface Item {
   id: string;
@@ -31,5 +31,5 @@ function moveRow<T extends { id: string }>(list: T[], { rowId, targetRowId, posi
 // Drag the grip on the left, or focus a cell, press Shift+Tab to reach its grip, then Space and the arrow keys.
 export default function RowDrag() {
   const [items, setItems] = useState(initial);
-  return <DataGrid columns={columns} data={items} getRowId={(r) => r.id} height={420} rowDrag onRowDrop={(e) => setItems((list) => moveRow(list, e))} toolbarControls={allToolbarControls} />;
+  return <DataGrid columns={columns} data={items} getRowId={(r) => r.id} height={420} rowDrag onRowDrop={(e) => setItems((list) => moveRow(list, e))} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
 }

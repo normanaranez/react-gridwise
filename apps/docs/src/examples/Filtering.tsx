@@ -1,7 +1,7 @@
 import { DataGrid } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(2000);
 
@@ -11,6 +11,7 @@ export default function Filtering() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={personColumns}
       data={data}
       getRowId={(r) => r.id}

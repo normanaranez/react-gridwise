@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DataGrid } from '@gridwise/react';
 import { personColumns } from './columns';
 import { createFetchPeople, people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const slowFetch = createFetchPeople({ latency: 2500 });
 const data = people(50);
@@ -25,6 +25,7 @@ export default function EmptyLoading() {
       </div>
       <DataGrid
         toolbarControls={allToolbarControls}
+        sidebar={allSidebarTabs}
         key={mode}
         columns={personColumns}
         {...source}

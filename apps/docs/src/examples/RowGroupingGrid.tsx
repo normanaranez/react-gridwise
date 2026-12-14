@@ -1,6 +1,6 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { currency, people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const usd = currency();
 const data = people(2000);
@@ -27,6 +27,7 @@ export default function RowGroupingGrid() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={columns}
       data={data}
       getRowId={(r) => r.id}

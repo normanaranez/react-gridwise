@@ -1,7 +1,7 @@
 import { DataGrid } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { people } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(200);
 
@@ -11,6 +11,7 @@ export default function Alignment() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={groupedPersonColumns}
       data={data}
       getRowId={(r) => r.id}

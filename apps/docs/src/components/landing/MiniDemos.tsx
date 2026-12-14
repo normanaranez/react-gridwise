@@ -3,7 +3,7 @@ import { DataGrid, themes, type GridColumnDef, type ThemeName } from '@gridwise/
 import { currency, people, type Person } from '../../examples/mockApi';
 import { gridThemeFor, type DocsThemeName } from '../../brand/gridTheme';
 import { ExampleFrame, useDocsSettings } from '../DocsSettings';
-import { allToolbarControls } from '../../examples/toolbar';
+import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 
 /* ---------------- 100,000 rows, virtualized ---------------- */
 
@@ -178,6 +178,7 @@ export function RangeDemo() {
     <ExampleFrame>
       <DataGrid
         toolbarControls={allToolbarControls}
+        sidebar={allSidebarTabs}
         columns={rangeColumns}
         data={team}
         getRowId={(r) => r.id}

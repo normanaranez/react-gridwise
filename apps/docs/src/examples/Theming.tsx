@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DataGrid, themes, type ColorMode, type Density, type ThemeName } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(300);
 const select = 'rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900';
@@ -33,6 +33,7 @@ export default function Theming() {
       </div>
       <DataGrid
         toolbarControls={allToolbarControls}
+        sidebar={allSidebarTabs}
         key={density}
         columns={personColumns}
         data={data}

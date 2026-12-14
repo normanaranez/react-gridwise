@@ -940,17 +940,35 @@
         "defaultValue": "'right'"
       },
       {
+        "name": "columns",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the Columns tab. Default: on, unless `tabs` is given and leaves it out."
+      },
+      {
+        "name": "filters",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the Filters tab. Default: off, unless `tabs` lists it."
+      },
+      {
+        "name": "views",
+        "type": "boolean",
+        "optional": true,
+        "description": "Shows the Views tab (saved views). Default: off, unless `tabs` lists it."
+      },
+      {
         "name": "tabs",
         "type": "SidebarTab[]",
         "optional": true,
-        "description": "Which tabs to show, in order.",
+        "description": "The order of the tabs. A tab listed here is on unless its flag is `false`; tabs turned on by a flag but not listed come after. With only one tab, the tab strip is hidden; with none, there is no sidebar.",
         "defaultValue": "['columns', 'filters', 'views']"
       },
       {
         "name": "defaultTab",
         "type": "SidebarTab",
         "optional": true,
-        "description": "The tab shown first. Default: the first of `tabs`."
+        "description": "The tab shown first. Default: the first tab shown."
       }
     ]
   },
@@ -1277,7 +1295,7 @@
         "name": "toolbarControls",
         "type": "ToolbarControls",
         "optional": true,
-        "description": "Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and `sidebar.tabs`.",
+        "description": "Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab.",
         "defaultValue": "{ search: true }"
       },
       {

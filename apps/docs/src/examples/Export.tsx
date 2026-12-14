@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { DataGrid, type DataGridRef } from '@gridwise/react';
 import { groupedPersonColumns } from './columns';
 import { people, type Person } from './mockApi';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 const data = people(1000);
 const button = 'rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800';
@@ -22,7 +22,7 @@ export default function Export() {
           Download Excel
         </button>
       </div>
-      <DataGrid ref={grid} columns={groupedPersonColumns} data={data} getRowId={(r) => r.id} height={400} selectionMode="multiple" toolbarControls={allToolbarControls} />
+      <DataGrid ref={grid} columns={groupedPersonColumns} data={data} getRowId={(r) => r.id} height={400} selectionMode="multiple" toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />
     </div>
   );
 }

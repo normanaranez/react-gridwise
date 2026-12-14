@@ -1,7 +1,7 @@
 import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { allPeople, METRIC_COUNT, type Person } from './mockApi';
 import { personColumns } from './columns';
-import { allToolbarControls } from './toolbar';
+import { allSidebarTabs, allToolbarControls } from './toolbar';
 
 // 100,000 rows × 49 columns. Only the visible rows *and* columns are rendered.
 const metricColumns: GridColumnDef<Person>[] = Array.from({ length: METRIC_COUNT }, (_, i) => ({
@@ -19,6 +19,7 @@ export default function Virtualization() {
   return (
     <DataGrid
       toolbarControls={allToolbarControls}
+      sidebar={allSidebarTabs}
       columns={columns}
       data={data}
       getRowId={(r) => r.id}
