@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { DataGridThemeProvider, themes, type ThemeName, type ColorMode } from '@normanaranez/react-gridwise';
+import { DataGridThemeProvider, themes, type ThemeName, type ColorMode } from '@gridwise/react';
 import { gridThemeFor, type DocsThemeName } from '../brand/gridTheme';
 
 export type { DocsThemeName };

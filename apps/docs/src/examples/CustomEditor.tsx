@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataGrid, type CellEditorProps, type CellEditParams, type GridColumnDef } from '@normanaranez/react-gridwise';
+import { DataGrid, type CellEditorProps, type CellEditParams, type GridColumnDef } from '@gridwise/react';
 import { people, type Person } from './mockApi';
 
 /** A 0–5 rating slider. Enter saves, Escape cancels, Tab saves and moves on. */

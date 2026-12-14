@@ -1,4 +1,4 @@
-import { DataGrid } from '@normanaranez/react-gridwise';
+import { DataGrid } from '@gridwise/react';
 import { personColumns } from './columns';
 import { fetchPeople, getFilterOptions } from './mockApi';
 

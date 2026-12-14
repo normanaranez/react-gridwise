@@ -13,7 +13,7 @@ test('header links to npm and GitHub with live download and star counts', async 
   const header = page.getByRole('banner');
 
   const npm = header.getByRole('link', { name: /npm/ });
-  await expect(npm).toHaveAttribute('href', 'https://www.npmjs.com/package/@normanaranez/react-gridwise');
+  await expect(npm).toHaveAttribute('href', 'https://www.npmjs.com/package/@gridwise/react');
   await expect(npm).toContainText('1.2K');
   await expect(npm).toHaveAccessibleName('npm package, 1.2K downloads last week');
   await expect(npm).toHaveAttribute('title', '1,234 downloads last week');

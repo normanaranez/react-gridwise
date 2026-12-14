@@ -1,4 +1,4 @@
-import { DataGrid, type GridColumnDef } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridColumnDef } from '@gridwise/react';
 import { personColumns } from './columns';
 import { createFetchPeople, type Person } from './mockApi';
 

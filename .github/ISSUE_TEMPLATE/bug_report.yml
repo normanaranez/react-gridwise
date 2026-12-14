@@ -21,8 +21,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: "@normanaranez/react-gridwise version"
-      description: Run `npm ls @normanaranez/react-gridwise` (or `pnpm why`).
+      label: "@gridwise/react version"
+      description: Run `npm ls @gridwise/react` (or `pnpm why`).
       placeholder: "0.3.1"
     validations:
       required: true

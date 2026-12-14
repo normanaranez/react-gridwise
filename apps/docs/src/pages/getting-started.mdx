@@ -4,6 +4,8 @@
 
 <InstallTabs />
 
+GridWise is published as `@gridwise/react`. Up to 1.3.0 it was `@normanaranez/react-gridwise`: see [moving to @gridwise/react](/versioning#moving-to-gridwisereact).
+
 React 18 or newer is required (the grid is tested with React 19). `@tanstack/react-query` is an optional peer dependency, needed only for the React Query adapter.
 
 ## Import the styles
@@ -11,14 +13,14 @@ React 18 or newer is required (the grid is tested with React 19). `@tanstack/rea
 The grid ships one stylesheet. It contains only the classes the grid uses and no global reset, so it won't change the rest of your app:
 
 ```tsx
-import '@normanaranez/react-gridwise/styles.css';
+import '@gridwise/react/styles.css';
 ```
 
 If your app uses Tailwind v4 and you want to restyle the grid with utility classes, you can let your build scan the package as well:
 
 ```css
 @import 'tailwindcss';
-@source '../node_modules/@normanaranez/react-gridwise/dist';
+@source '../node_modules/@gridwise/react/dist';
 ```
 
 ## Your first grid
@@ -49,7 +51,7 @@ export default function Page() {
 
 | Import | What it gives you |
 | --- | --- |
-| `@normanaranez/react-gridwise` | `DataGrid`, themes, storage adapters, types |
-| `@normanaranez/react-gridwise/headless` | `useDataGrid` and the pure helpers, with no UI |
-| `@normanaranez/react-gridwise/react-query` | `useGridInfiniteQuery` |
-| `@normanaranez/react-gridwise/styles.css` | The stylesheet |
+| `@gridwise/react` | `DataGrid`, themes, storage adapters, types |
+| `@gridwise/react/headless` | `useDataGrid` and the pure helpers, with no UI |
+| `@gridwise/react/react-query` | `useGridInfiniteQuery` |
+| `@gridwise/react/styles.css` | The stylesheet |

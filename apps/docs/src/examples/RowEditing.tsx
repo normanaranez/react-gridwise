@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DataGrid, type CellEditParams, type GridColumnDef } from '@normanaranez/react-gridwise';
+import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/react';
 import { people, type Person } from './mockApi';
 
 const STATUSES = [

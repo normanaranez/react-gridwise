@@ -7,10 +7,10 @@
   </a>
 </p>
 
-# @normanaranez/react-gridwise
+# @gridwise/react
 
-[![npm version](https://img.shields.io/npm/v/@normanaranez/react-gridwise)](https://www.npmjs.com/package/@normanaranez/react-gridwise)
-[![license: MIT](https://img.shields.io/npm/l/@normanaranez/react-gridwise)](https://github.com/normanaranez/react-gridwise/blob/master/LICENSE)
+[![npm version](https://img.shields.io/npm/v/@gridwise/react)](https://www.npmjs.com/package/@gridwise/react)
+[![license: MIT](https://img.shields.io/npm/l/@gridwise/react)](https://github.com/normanaranez/react-gridwise/blob/master/LICENSE)
 [![docs](https://img.shields.io/badge/docs-live%20demo-3355ff)](https://normanaranez.github.io/react-gridwise/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-♥-ea4aaa?logo=github)](https://github.com/sponsors/normanaranez)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-☕-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/normanaranez)
@@ -27,8 +27,9 @@ An AG Grid-style data grid for React, built on [TanStack Table](https://tanstack
 [Theming](https://normanaranez.github.io/react-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/react-gridwise/playground)
 
-> **Renamed:** this package was published as `@normanaranez/react-datagrid` up to 0.2.0. To switch, run
-> `npm uninstall @normanaranez/react-datagrid && npm install @normanaranez/react-gridwise` and change your imports.
+> **Moved:** this package was published as `@normanaranez/react-gridwise` up to 1.3.0 (and as
+> `@normanaranez/react-datagrid` up to 0.2.0). To switch, run
+> `npm uninstall @normanaranez/react-gridwise && npm install @gridwise/react` and change your imports.
 > The API is the same.
 
 > **Status:** stable (1.0). Follows semantic versioning: only a major release breaks the API. See [Versioning & Upgrading](https://normanaranez.github.io/react-gridwise/versioning) and the [changelog](https://normanaranez.github.io/react-gridwise/changelog).
@@ -70,8 +71,8 @@ An AG Grid-style data grid for React, built on [TanStack Table](https://tanstack
   undo/redo; a row editing mode.
 - **Master-detail** — expand a row into a panel with anything in it (a form, a chart, a nested
   grid); one or many open at once, per-row `hasDetail`, and keyboard access in and out of the panel.
-- **React Query adapter** — `@normanaranez/react-gridwise/react-query` for cached infinite loading.
-- **Headless** — `@normanaranez/react-gridwise/headless` exposes `useDataGrid` and the virtualization,
+- **React Query adapter** — `@gridwise/react/react-query` for cached infinite loading.
+- **Headless** — `@gridwise/react/headless` exposes `useDataGrid` and the virtualization,
   filter, selection, clipboard, export and persistence helpers without any markup.
 
 
@@ -115,13 +116,13 @@ nothing is built into the library.
 ## Install
 
 ```sh
-npm install @normanaranez/react-gridwise
+npm install @gridwise/react
 # or
-pnpm add @normanaranez/react-gridwise
+pnpm add @gridwise/react
 # or
-yarn add @normanaranez/react-gridwise
+yarn add @gridwise/react
 # or
-bun add @normanaranez/react-gridwise
+bun add @gridwise/react
 ```
 
 Peer dependencies: `react` and `react-dom` 18 or newer (tested with React 19). `@tanstack/react-query` 5 is
@@ -130,7 +131,7 @@ optional and only needed for the React Query adapter.
 Import the stylesheet once, e.g. in your app entry:
 
 ```ts
-import '@normanaranez/react-gridwise/styles.css';
+import '@gridwise/react/styles.css';
 ```
 
 The stylesheet is precompiled — you don't need Tailwind in your app.
@@ -138,8 +139,8 @@ The stylesheet is precompiled — you don't need Tailwind in your app.
 ## Quick start
 
 ```tsx
-import { DataGrid, localStorageAdapter, type GridColumnDef } from '@normanaranez/react-gridwise';
-import '@normanaranez/react-gridwise/styles.css';
+import { DataGrid, localStorageAdapter, type GridColumnDef } from '@gridwise/react';
+import '@gridwise/react/styles.css';
 
 interface Person {
   id: string;
@@ -206,11 +207,11 @@ See [ColumnDef & meta](https://normanaranez.github.io/react-gridwise/api/column-
 
 Sorting and filtering default to server-side (`manualSorting` / `manualFiltering`) in this mode.
 
-With React Query, `useGridInfiniteQuery` from `@normanaranez/react-gridwise/react-query` wraps the same
+With React Query, `useGridInfiniteQuery` from `@gridwise/react/react-query` wraps the same
 `fetchPage` in `useInfiniteQuery` so pages are cached:
 
 ```tsx
-import { useGridInfiniteQuery } from '@normanaranez/react-gridwise/react-query';
+import { useGridInfiniteQuery } from '@gridwise/react/react-query';
 
 const { dataSource } = useGridInfiniteQuery({ queryKey: ['people'], fetchPage, pageSize: 100 });
 return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={dataSource} />;
@@ -234,7 +235,7 @@ gridRef.current?.exportData({ format: 'xlsx', scope: 'all', fileName: 'people' }
 Pick a preset, override individual tokens, or both. Tokens map to `--dg-*` CSS variables.
 
 ```tsx
-import { DataGrid, DataGridThemeProvider, materialTheme } from '@normanaranez/react-gridwise';
+import { DataGrid, DataGridThemeProvider, materialTheme } from '@gridwise/react';
 
 // One grid
 <DataGrid theme={materialTheme} colorMode="dark" {...props} />
@@ -295,8 +296,8 @@ pnpm dev          # docs site with every example, at http://localhost:5173
 | `pnpm test` | Unit, component and SSR tests (Vitest) |
 | `pnpm test:e2e` | Playwright tests against a production build of the docs |
 | `pnpm test:e2e:docker` | The same tests inside Playwright's Docker image, exactly as CI runs them |
-| `pnpm --filter @normanaranez/react-gridwise size` | Checks bundle sizes against their budgets |
-| `pnpm --filter @normanaranez/react-gridwise bench` | Times 100k-row filtering, export and clipboard against budgets |
+| `pnpm --filter @gridwise/react size` | Checks bundle sizes against their budgets |
+| `pnpm --filter @gridwise/react bench` | Times 100k-row filtering, export and clipboard against budgets |
 | `pnpm changeset` | Records a change for the next release |
 
 Visual snapshots are recorded in Playwright's Docker image so fonts match CI; update them with

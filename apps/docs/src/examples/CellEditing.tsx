@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { DataGrid, type CellEditParams, type GridColumnDef } from '@normanaranez/react-gridwise';
+import { DataGrid, type CellEditParams, type GridColumnDef } from '@gridwise/react';
 import { currency, people, savePerson, type Person } from './mockApi';
 
 const usd = currency();

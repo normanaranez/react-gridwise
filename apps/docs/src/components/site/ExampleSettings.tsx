@@ -1,4 +1,4 @@
-import { themes, type ThemeName } from '@normanaranez/react-gridwise';
+import { themes, type ThemeName } from '@gridwise/react';
 import { useDocsSettings, type DocsThemeName } from '../DocsSettings';
 
 const label = (t: DocsThemeName) =>

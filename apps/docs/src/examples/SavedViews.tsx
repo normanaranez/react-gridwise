@@ -1,4 +1,4 @@
-import { DataGrid, type GridView } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridView } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 

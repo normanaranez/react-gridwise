@@ -1,4 +1,4 @@
-import { DataGrid, type FetchPageParams } from '@normanaranez/react-gridwise';
+import { DataGrid, type FetchPageParams } from '@gridwise/react';
 import { personColumns } from './columns';
 import { fetchPeople } from './mockApi';
 

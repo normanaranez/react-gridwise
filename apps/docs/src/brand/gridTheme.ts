@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { themes, type DataGridThemeProvider, type ThemeName, type ThemeOverrides } from '@normanaranez/react-gridwise';
+import { themes, type DataGridThemeProvider, type ThemeName, type ThemeOverrides } from '@gridwise/react';
 
 const font = '"Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 

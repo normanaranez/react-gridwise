@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are released for the latest minor version of `@normanaranez/react-gridwise`.
+Security fixes are released for the latest minor version of `@gridwise/react`.
 While the package is on `0.x`, only the most recent `0.y` release line is supported.
 
 | Version             | Supported |
@@ -29,7 +29,7 @@ release notes if you wish, and request a CVE where appropriate.
 
 ## Scope
 
-In scope: code published in the `@normanaranez/react-gridwise` npm package — for example XSS via
+In scope: code published in the `@gridwise/react` npm package — for example XSS via
 cell rendering, value formatters or exports, CSV/Excel formula injection in exports,
 prototype pollution through persisted or imported grid config (`importConfig`,
 storage adapters), and vulnerable runtime dependencies.

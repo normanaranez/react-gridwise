@@ -218,7 +218,7 @@ importers:
       '@fontsource-variable/plus-jakarta-sans':
         specifier: ^5.3.1
         version: 5.3.1
-      '@normanaranez/react-gridwise':
+      '@gridwise/react':
         specifier: workspace:*
         version: link:../../packages/datagrid
       '@tanstack/react-query':
@@ -288,7 +288,7 @@ importers:
 
   examples/repro-template:
     dependencies:
-      '@normanaranez/react-gridwise':
+      '@gridwise/react':
         specifier: workspace:*
         version: link:../../packages/datagrid
       react:

@@ -73,7 +73,7 @@ test.describe('site shell', () => {
     const footer = page.getByRole('contentinfo');
     for (const href of [
       'https://github.com/normanaranez/react-gridwise',
-      'https://www.npmjs.com/package/@normanaranez/react-gridwise',
+      'https://www.npmjs.com/package/@gridwise/react',
       'https://github.com/sponsors/normanaranez',
       'https://buymeacoffee.com/normanaranez',
     ]) {

@@ -1,4 +1,4 @@
-import { DataGrid, type StorageAdapter } from '@normanaranez/react-gridwise';
+import { DataGrid, type StorageAdapter } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 

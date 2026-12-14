@@ -1,4 +1,4 @@
-import { DataGrid, localStorageAdapter } from '@normanaranez/react-gridwise';
+import { DataGrid, localStorageAdapter } from '@gridwise/react';
 import { personColumns } from './columns';
 import { people } from './mockApi';
 

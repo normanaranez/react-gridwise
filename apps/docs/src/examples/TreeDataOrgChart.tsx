@@ -1,4 +1,4 @@
-import { DataGrid, type GridColumnDef } from '@normanaranez/react-gridwise';
+import { DataGrid, type GridColumnDef } from '@gridwise/react';
 
 interface Employee {
   id: string;
