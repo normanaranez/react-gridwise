@@ -46,9 +46,10 @@ import { defaultTheme } from './theme/presets/default';
 import { parseConfig } from './features/persistence/config';
 import { GroupPanel, GROUP_PANEL_ID } from './features/grouping/GroupPanel';
 import { isServerNode } from './features/grouping/serverGroups';
+import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
-import { ColumnDndContext } from './features/dnd/HeaderDndContext';
+import { ColumnDndContext, type DropRect } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { useFillHandle } from './features/fill/useFillHandle';
@@ -782,19 +783,25 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     },
   });
 
-  /** Header drop: onto the group panel groups by the column, otherwise reorders. */
+  /** Header drop: onto the group panel groups by the column where it lands among the chips, otherwise reorders. */
   const onHeaderDrop = useCallback(
-    (activeId: string, overId: string) => {
+    (activeId: string, overId: string, dropRect?: DropRect | null) => {
       if (overId === GROUP_PANEL_ID) {
         const grouping = grid.config.grouping ?? [];
         const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
         if (!isLeaf || grouping.includes(activeId)) return false;
-        grid.actions.setGrouping([...grouping, activeId]);
+        // This grid's panel comes before any nested grid's in the DOM; its chips are its direct children.
+        const panel = rootRef.current?.querySelector('[data-dg-group-panel]');
+        const chips = [...(panel?.querySelectorAll(':scope > [data-dg-group-chip]') ?? [])].map((c) => c.getBoundingClientRect());
+        const at = dropRect
+          ? groupInsertIndex(chips, { x: dropRect.left + dropRect.width / 2, y: dropRect.top + dropRect.height / 2 }, isRtl)
+          : grouping.length;
+        grid.actions.setGrouping([...grouping.slice(0, at), activeId, ...grouping.slice(at)]);
         return true;
       }
       return grid.actions.moveColumn(activeId, overId);
     },
-    [grid],
+    [grid, isRtl],
   );
 
   /* ------------------------------ ref API -------------------------------- */
