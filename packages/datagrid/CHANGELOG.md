@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.0.1
+
+### Patch Changes
+
+- [#46](https://github.com/normanaranez/react-gridwise/pull/46) [`0b7de4b`](https://github.com/normanaranez/react-gridwise/commit/0b7de4be530f043868d6cc84a619b9c707480f5d) Thanks [@normanaranez](https://github.com/normanaranez)! - The README (shown on the npm page) now opens with animated demos: the live 10,000-row grid and a short tour of sorting, search and the sidebar's Columns, Filters and Views panels. The comparison and styled-grid screenshots show the 4.0 sidebar. No code changes.
+
 ## 4.0.0
 
 ### Major Changes
