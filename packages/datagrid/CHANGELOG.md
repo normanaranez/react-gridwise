@@ -1,5 +1,15 @@
 # @normanaranez/react-gridwise
 
+## 4.3.0
+
+### Minor Changes
+
+- [#52](https://github.com/normanaranez/react-gridwise/pull/52) [`7e76b9b`](https://github.com/normanaranez/react-gridwise/commit/7e76b9bda540a4458f786676f27605bd1748f2b0) Thanks [@normanaranez](https://github.com/normanaranez)! - The saved views panel (sidebar tab and toolbar popover) is tidier and matches the rest of the grid: compact rows with a check on the current view, small Default and Built-in tags, and a dot when the current view has unsaved changes. Rename, duplicate, default (a star) and delete are small icon buttons that appear on hover or focus (always on touch screens). Renaming happens in place (Enter saves, Escape cancels), deleting takes a second click, and unsaved changes show a Save button.
+
+### Patch Changes
+
+- [#52](https://github.com/normanaranez/react-gridwise/pull/52) [`7e76b9b`](https://github.com/normanaranez/react-gridwise/commit/7e76b9bda540a4458f786676f27605bd1748f2b0) Thanks [@normanaranez](https://github.com/normanaranez)! - With grouped column headers, a column outside any group (and the select-all checkbox) now spans every header row with its label centred, instead of sitting on the bottom row under an empty cell. The whole tall cell can be clicked to sort and dragged.
+
 ## 4.2.0
 
 ### Minor Changes
