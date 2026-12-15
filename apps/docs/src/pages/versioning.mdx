@@ -27,6 +27,15 @@ npm install @gridwise/react
 
 Then replace `@normanaranez/react-gridwise` with `@gridwise/react` in your imports, including `/headless`, `/react-query` and `/styles.css`. The old package keeps working at 1.3.0 but gets no more releases.
 
+## Upgrading to 4.0
+
+The sidebar works like AG Grid's side bar: a strip of buttons (one per panel) always sits on the grid's edge, and each button opens its own panel, which has a header with a close button. Before, the sidebar appeared only when opened, with a tab strip on top.
+
+- Every grid with the sidebar enabled (the default) now shows the button strip, even while closed. To hide it, turn the sidebar off with `sidebar={{ enabled: false }}`.
+- A single panel now gets its button too; 3.0 hid the tab strip when only one tab was on.
+- `classNames.sidebar` now styles the whole sidebar, strip and panel together, and is rendered while closed too; it is a `div`, not an `aside`. Widen the panel with a selector on its `[role="tabpanel"]` rather than a width on the slot.
+- Props, `GridConfig` and the shortcuts are unchanged. Which panel is open isn't saved; `sidebarOpen` still is.
+
 ## Upgrading to 3.0
 
 The sidebar now shows only the **Columns** tab, without a tab strip. Turn the **Filters** and **Views** tabs back on with the new flags:
