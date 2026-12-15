@@ -10,7 +10,7 @@ import { HeaderCell, PlaceholderHeaderCell } from './HeaderCell';
 type Group<TData extends RowData> = HeaderGroup<GridFeatures, TData>;
 
 /** Renders one region's headers, wrapping each run of same-parent headers in its own SortableContext. */
-function RegionHeaders<TData extends RowData>({ headers }: { headers: GridHeader<TData>[] }) {
+function RegionHeaders<TData extends RowData>({ headers, level }: { headers: GridHeader<TData>[]; level: number }) {
   const { grid, layout } = useGridUi<TData>();
   const runs: { parentId: string | null; headers: GridHeader<TData>[] }[] = [];
   for (const h of headers) {
@@ -27,7 +27,8 @@ function RegionHeaders<TData extends RowData>({ headers }: { headers: GridHeader
       <HeaderCell
         key={h.id}
         header={h}
-        rowSpan={1}
+        // A leaf column shallower than this row has empty placeholders above it: span them, so its label is centred.
+        rowSpan={h.subHeaders.length ? 1 : level - h.column.depth + 1}
         ariaColIndex={layout.ariaColIndex.get(h.getLeafHeaders()[0]?.column.id ?? h.column.id)}
         dragDisabled={!grid.actions.canMoveColumn(h.column.id)}
         parentId={parentId}
@@ -89,16 +90,16 @@ export function HeaderGroupRow<TData extends RowData>({
     <div role="row" aria-rowindex={level + 1} className="flex" style={{ height: headerHeight, width: layout.totalWidth }}>
       {layout.start.length ? (
         <div className="dg-pinned-start sticky start-0 z-20 flex bg-dg-header" style={{ width: layout.startWidth }}>
-          <RegionHeaders headers={start?.headers ?? []} />
+          <RegionHeaders level={level} headers={start?.headers ?? []} />
         </div>
       ) : null}
       <div className="flex" style={{ width: layout.centerWidth }}>
         <div aria-hidden className="shrink-0" style={{ width: win.offset }} />
-        <RegionHeaders headers={win.headers} />
+        <RegionHeaders level={level} headers={win.headers} />
       </div>
       {layout.end.length ? (
         <div className="dg-pinned-end sticky end-0 z-20 flex bg-dg-header" style={{ width: layout.endWidth }}>
-          <RegionHeaders headers={end?.headers ?? []} />
+          <RegionHeaders level={level} headers={end?.headers ?? []} />
         </div>
       ) : null}
       {children}
