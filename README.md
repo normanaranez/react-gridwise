@@ -27,14 +27,23 @@ An AG Grid-style data grid for React, built on [TanStack Table](https://tanstack
 [Theming](https://normanaranez.github.io/react-gridwise/theming) ·
 [Playground](https://normanaranez.github.io/react-gridwise/playground)
 
-> **Status:** stable (1.0). Follows semantic versioning: only a major release breaks the API. See [Versioning & Upgrading](https://normanaranez.github.io/react-gridwise/versioning) and the [changelog](https://normanaranez.github.io/react-gridwise/changelog).
+> **Status:** stable. Follows semantic versioning: only a major release breaks the API. See [Versioning & Upgrading](https://normanaranez.github.io/react-gridwise/versioning) and the [changelog](https://normanaranez.github.io/react-gridwise/changelog).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/.github/assets/live-dark.png">
-  <img alt="GridWise showing 10,000 rows of live market prices, updating 12,000 cells a second at 60 frames per second" src="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/.github/assets/live-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/.github/assets/live-dark.gif">
+  <img alt="GridWise showing 10,000 rows of live market prices, updating 12,000 cells a second at 60 frames per second" src="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/.github/assets/live-light.gif" width="100%">
 </picture>
 
 <sub>The live demo from the <a href="https://normanaranez.github.io/react-gridwise/">documentation home page</a>: 10,000 rows of mock prices, 12,000 cell updates a second at 60 fps.</sub>
+
+### A quick tour
+
+Sort, search, then open the sidebar's Columns, Filters and Views panels one at a time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/.github/assets/tour-dark.gif">
+  <img alt="A GridWise grid sorted by last name and searched for &quot;love&quot;, then the Email column hidden from the Columns panel and the Filters and Views panels opened from the sidebar" src="https://raw.githubusercontent.com/normanaranez/react-gridwise/master/.github/assets/tour-light.gif" width="100%">
+</picture>
 
 ## Features
 
@@ -44,7 +53,7 @@ An AG Grid-style data grid for React, built on [TanStack Table](https://tanstack
 - **Sorting & filtering** — multi-column sort; text, number, date and set filters; floating
   filters and a global quick filter; client- or server-side.
 - **Columns** — grouped headers, drag-to-reorder, resize, pin left/right, show/hide, per-column
-  alignment, a header menu and a columns/filters sidebar.
+  alignment, a header menu and a sidebar with Columns, Filters and Views panels.
 - **Selection** — single/multiple row selection with checkboxes, select-all across pages,
   cell range selection and clipboard copy.
 - **Tree data** — hierarchical rows from paths (`getDataPath`), nested `getChildren` or
