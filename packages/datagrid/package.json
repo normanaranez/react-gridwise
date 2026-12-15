@@ -1,6 +1,6 @@
 {
   "name": "@gridwise/react",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "description": "AG Grid-style data grid for React built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "react",

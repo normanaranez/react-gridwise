@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.1.0
+
+### Minor Changes
+
+- [#48](https://github.com/normanaranez/react-gridwise/pull/48) [`a54d184`](https://github.com/normanaranez/react-gridwise/commit/a54d18445728c2aedbf41091bed79140dfde366e) Thanks [@normanaranez](https://github.com/normanaranez)! - New `groupPanelSize` (`'small'`, `'medium'` or `'large'`) and `groupPanelHeight` props size the group panel's chips and set its minimum height. The panel also starts with a group icon now. The defaults keep the current size.
+
 ## 4.0.1
 
 ### Patch Changes
