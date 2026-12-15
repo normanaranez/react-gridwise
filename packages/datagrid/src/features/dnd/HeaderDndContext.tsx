@@ -17,6 +17,13 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { restrictToHorizontalAxis, restrictToVerticalAxis } from '@dnd-kit/modifiers';
 
+export interface DropRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export interface ColumnDragData {
   parentId: string | null;
   kind: 'header' | 'sidebar';
@@ -62,7 +69,8 @@ export function ColumnDndContext({
   container,
 }: {
   children: ReactNode;
-  onMove: (activeId: string, overId: string) => boolean;
+  /** `dropRect` is where the dragged item was let go (its translated rect), for drop zones that care where. */
+  onMove: (activeId: string, overId: string, dropRect?: DropRect | null) => boolean;
   getLabel: (id: string) => string;
   axis: 'horizontal' | 'vertical' | 'free';
   container?: HTMLElement | null;
@@ -102,7 +110,7 @@ export function ColumnDndContext({
   const onDragEnd = (e: DragEndEvent) => {
     setActiveId(null);
     if (!e.over || e.active.id === e.over.id) return;
-    onMove(String(e.active.id), String(e.over.id));
+    onMove(String(e.active.id), String(e.over.id), e.active.rect.current.translated);
   };
 
   return (
