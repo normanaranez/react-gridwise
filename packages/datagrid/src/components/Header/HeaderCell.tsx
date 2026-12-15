@@ -26,7 +26,7 @@ export interface HeaderCellProps<TData extends RowData> {
   parentId: string | null;
 }
 
-function HeaderCellInner<TData extends RowData>({ header, ariaColIndex, dragDisabled, parentId }: HeaderCellProps<TData>) {
+function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex, dragDisabled, parentId }: HeaderCellProps<TData>) {
   const ui = useGridUi<TData>();
   const { grid } = ui;
   const column = header.column;
@@ -75,7 +75,10 @@ function HeaderCellInner<TData extends RowData>({ header, ariaColIndex, dragDisa
     }
   };
 
+  // Spanning rows: grow upwards over the placeholders above (painted on top of them, as `relative` comes later).
+  const span: CSSProperties = rowSpan > 1 ? { height: ui.headerHeight * rowSpan, marginTop: -ui.headerHeight * (rowSpan - 1) } : {};
   const style: CSSProperties = {
+    ...span,
     width: header.getSize(),
     transform: CSS.Translate.toString(sortable.transform),
     transition: sortable.transition,

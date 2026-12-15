@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { Example } from '../Example';
 import { Bento } from '../landing/Bento';
 import { CodeToResult } from '../landing/CodeToResult';
 import { Community } from '../landing/Community';
@@ -9,6 +8,7 @@ import { LazyMount } from '../landing/LazyMount';
 import { PerfShowcase } from '../landing/PerfShowcase';
 import { Reveal } from '../landing/Reveal';
 import { Sponsors } from '../landing/Sponsors';
+import { FeatureTour } from './FeatureTour';
 import { StyledShowcase } from './StyledShowcase';
 import './overview.css';
 
@@ -115,12 +115,12 @@ export function Overview() {
               Everything switched on
             </h2>
             <p className="ov-lead mt-4">
-              One grid with grouped columns, infinite scroll, filters, selection, cell ranges, the sidebar and saved views. Open the code
-              to see the props.
+              Try every feature here, without opening the docs. The first grid groups rows, edits cells, fills ranges and saves views; the
+              other tabs show tree data with row drag, master-detail and 100,000 rows from a server. Open the code to see the props.
             </p>
           </Reveal>
-          <LazyMount height={560} label="kitchen sink example">
-            <Example name="KitchenSink" title="Everything on" />
+          <LazyMount height={680} label="feature tour">
+            <FeatureTour />
           </LazyMount>
         </div>
       </section>

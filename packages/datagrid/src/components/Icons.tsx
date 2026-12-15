@@ -74,3 +74,18 @@ export const IconViews = (p: SVGProps<SVGSVGElement>) => (
 export const IconGroup = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)}><path d="M2 3h12M4 7h10M4 11h10M2 3v8" /></svg>
 );
+export const IconPencil = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M10.5 2.5l3 3L6 13H3v-3z" /></svg>
+);
+export const IconCopy = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" /></svg>
+);
+export const IconStar = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M8 2l1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13.1l.7-4L2.2 6.3l4-.6z" /></svg>
+);
+export const IconTrash = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4" /></svg>
+);
+export const IconCheck = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}><path d="M3 8.5l3 3 7-7" /></svg>
+);
