@@ -951,7 +951,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
             </div>
           ) : null}
           <div className="flex min-h-0 flex-1">
-            {showSidebar && sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} /> : null}
+            {sidebarEnabled && sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} open={showSidebar} /> : null}
             <div
               ref={scrollRef}
               role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
@@ -1010,7 +1010,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
                 <FooterTotals />
               ) : null}
             </div>
-            {showSidebar && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} /> : null}
+            {sidebarEnabled && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} open={showSidebar} /> : null}
           </div>
           </ColumnDndContext>
           <Pager />

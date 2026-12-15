@@ -48,7 +48,7 @@ Run from the repo root unless noted.
 | `pnpm lint` | oxlint. Two `only-export-components` warnings in `apps/docs/src/components` already exist; add no new ones |
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs (docs `build` regenerates `apps/docs/src/generated/api.json` from `types.ts`, so commit it) |
-| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 125 kB, headless 45 kB, styles 4 kB) |
+| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 126 kB, headless 45 kB, styles 4 kB) |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
@@ -145,6 +145,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-14: `page.mouse` works in viewport coordinates: for an example below the fold, `scrollIntoViewIfNeeded` the grid *and* the row before dragging, or the mouse lands on nothing and the test fails with no drag at all.
 - 2026-12-14: Moved `@normanaranez/react-gridwise` to `@gridwise/react` (npm org `gridwise`) so `@gridwise/vue` and `@gridwise/svelte` can follow. The old package stops at 1.3.0 (deprecate it with `npm deprecate`). The GitHub repo and docs URL did not change: replace only the package name, never `normanaranez/react-gridwise` in URLs.
 - 2026-12-14: Visual snapshots allow a 1% pixel diff, so a small new control (the toolbar's Views button) passes against stale baselines, and `--update-snapshots` rewrites only failing ones. After a UI change, re-record with `pnpm test:e2e:docker e2e/visual.spec.ts --update-snapshots=all` and look at the images.
+- 2026-12-15: Anything a grid always renders must not be a named landmark: the docs home page has several grids, and identical "Columns" landmarks fail axe's `landmark-unique` (only Vue's whole-page `site.spec` scan caught it). The sidebar is `complementary` only while a panel is open.
 - Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
 - Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
 - Earlier: `pkill` patterns can match and kill the shell running them. Stop processes by PID.

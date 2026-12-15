@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useDebouncedCallback } from '@tanstack/react-pacer';
 import type { SidebarOptions, SidebarTab } from '../../types';
 import { useGridUi } from '../GridContext';
@@ -8,56 +8,111 @@ import { FiltersPanel } from './FiltersPanel';
 import { ViewsPanel } from './ViewsPanel';
 import { RowGroupsSection } from './RowGroupsSection';
 import { inputClass } from '../../features/filter/filters/shared';
+import { IconClose, IconColumns, IconFilter, IconViews } from '../Icons';
 
-/** Tool panel with Columns, Filters and Views tabs; with one tab, just its panel. */
-export function ColumnsSidebar({ options, tabs }: { options: SidebarOptions; tabs: SidebarTab[] }) {
+const icons = { columns: IconColumns, filters: IconFilter, views: IconViews } satisfies Record<SidebarTab, unknown>;
+
+/**
+ * AG Grid-style sidebar: a vertical strip with a button per tool panel (Columns, Filters, Views), always
+ * shown, and the open panel beside it. A button opens its panel; the open panel's button closes it.
+ * Which panel is open is session state; the config only stores whether the sidebar is open.
+ */
+export function ColumnsSidebar({ options, tabs, open }: { options: SidebarOptions; tabs: SidebarTab[]; open: boolean }) {
   const { props: uiProps, grid, classNames } = useGridUi();
   const t = grid.locale;
+  const uid = useId();
   const [selected, setTab] = useState<SidebarTab | undefined>(options.defaultTab);
   // A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
   const tab: SidebarTab = selected && tabs.includes(selected) ? selected : (tabs[0] ?? 'columns');
-  const single = tabs.length === 1;
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const debounced = useDebouncedCallback((v: string) => setSearch(v), { wait: 200 });
   const labels: Record<SidebarTab, string> = { columns: t.columns, filters: t.filters, views: t.views };
+  const start = options.position === 'left';
+  const tabId = (id: SidebarTab) => `${uid}-tab-${id}`;
+  const panelId = `${uid}-panel`;
 
-  return (
-    <aside
+  const choose = (id: SidebarTab) => {
+    if (open && tab === id) {
+      grid.actions.toggleSidebar(false);
+      return;
+    }
+    setTab(id);
+    if (!open) grid.actions.toggleSidebar(true);
+  };
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = tabs.indexOf(tab);
+    const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    const next = tabs[to] as SidebarTab;
+    // Moving selects the panel to show; a closed sidebar stays closed until Enter, Space or a click.
+    setTab(next);
+    (e.currentTarget.parentElement?.querySelector(`#${CSS.escape(tabId(next))}`) as HTMLElement | null)?.focus();
+  };
+
+  const strip = (
+    <div
+      role="tablist"
       aria-label={t.columns}
-      className={`flex w-80 shrink-0 flex-col border-dg-border bg-dg-bg ${options.position === 'left' ? 'border-e' : 'border-s'} ${classNames.sidebar ?? ''}`}
+      aria-orientation="vertical"
+      data-dg-sidebar-strip=""
+      className={`flex w-9 shrink-0 flex-col gap-1 bg-dg-header py-2 ${start ? 'border-e' : 'border-s'} border-dg-border`}
     >
-      {single ? null : (
-        <div role="tablist" aria-label={t.columns} className="flex border-b border-dg-border">
-          {tabs.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`dg-tab-${id}`}
-              aria-selected={tab === id}
-              aria-controls={`dg-panel-${id}`}
-              tabIndex={tab === id ? 0 : -1}
-              onClick={() => setTab(id)}
-              onKeyDown={(e) => {
-                const i = tabs.indexOf(tab);
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                  const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length] as SidebarTab;
-                  setTab(next);
-                  (e.currentTarget.parentElement?.querySelector(`#dg-tab-${next}`) as HTMLElement | null)?.focus();
-                }
-              }}
-              className={`flex-1 px-3 py-2 ${tab === id ? 'border-b-2 border-dg-accent font-semibold text-dg-accent' : 'text-dg-muted'}`}
-            >
-              {labels[id]}
-            </button>
-          ))}
-        </div>
-      )}
-      <div
-        {...(single ? {} : { role: 'tabpanel', id: `dg-panel-${tab}`, 'aria-labelledby': `dg-tab-${tab}` })}
-        className="min-h-0 flex-1 overflow-auto"
-      >
+      {tabs.map((id) => {
+        const Icon = icons[id];
+        const active = open && tab === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={tabId(id)}
+            aria-selected={active}
+            aria-controls={active ? panelId : undefined}
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => choose(id)}
+            onKeyDown={onTabKey}
+            title={labels[id]}
+            className={`flex flex-col items-center gap-2 py-3 text-xs ${start ? 'border-e-2' : 'border-s-2'} ${
+              active ? 'border-dg-accent bg-dg-bg font-semibold text-dg-accent' : 'border-transparent text-dg-muted hover:bg-dg-hover hover:text-dg-text'
+            }`}
+          >
+            <Icon aria-hidden />
+            <span className="[writing-mode:vertical-rl]">{labels[id]}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const panel = open ? (
+    <div
+      role="tabpanel"
+      id={panelId}
+      aria-labelledby={tabId(tab)}
+      className={`relative z-10 flex w-80 min-w-0 flex-col border-dg-border bg-dg-bg shadow-dg-menu ${start ? 'border-e' : 'border-s'}`}
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-dg-border bg-dg-header px-3 py-2">
+        <span data-dg-sidebar-title="" className="truncate text-sm font-semibold text-dg-header-text">
+          {labels[tab]}
+        </span>
+        <button
+          type="button"
+          aria-label={t.close}
+          title={t.close}
+          onClick={() => {
+            // The close button goes away with the panel; hand focus to the panel's button rather than <body>.
+            document.getElementById(tabId(tab))?.focus();
+            grid.actions.toggleSidebar(false);
+          }}
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-muted hover:bg-dg-hover hover:text-dg-text"
+        >
+          <IconClose aria-hidden />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto">
         {tab === 'columns' ? (
           <div className="flex flex-col gap-2 p-2">
             {grid.groupingEnabled && uiProps.showGroupPanel ? <RowGroupsSection /> : null}
@@ -85,6 +140,20 @@ export function ColumnsSidebar({ options, tabs }: { options: SidebarOptions; tab
           <ViewsPanel />
         )}
       </div>
-    </aside>
+    </div>
+  ) : null;
+
+  return (
+    // A landmark only while a panel is open: many grids on one page would otherwise each add a "Columns" landmark.
+    <div
+      role={open ? 'complementary' : undefined}
+      aria-label={open ? t.columns : undefined}
+      data-dg-sidebar=""
+      className={`relative flex shrink-0 bg-dg-bg ${classNames.sidebar ?? ''}`}
+    >
+      {start ? strip : null}
+      {panel}
+      {start ? null : strip}
+    </div>
   );
 }
