@@ -4,6 +4,7 @@ import type { RowData } from '@tanstack/react-table';
 import type { GridColumn, GridRow } from '../../types';
 import { useGridUi } from '../GridContext';
 import { Cell } from './Cell';
+import { cellBgColor } from '../../core/format';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 
 export interface RowProps<TData extends RowData> {
@@ -39,6 +40,7 @@ function RegionCells<TData extends RowData>({ row, columns }: { row: GridRow<TDa
             edges={selected ? cell.getSelectionEdges() : null}
             rowHeight={dynamicRowHeight ? rowHeight : undefined}
             width={column.getSize()}
+            bg={cellBgColor(cell.getValue(), row.original, column.columnDef.meta)}
             {...(fill.corner?.rowId === row.id && fill.corner.columnId === column.id ? { fillCorner: true } : {})}
             {...(fill.dragging && fill.isPreview(row.id, column.id) ? { fillPreview: true } : {})}
             {...(editsOn
