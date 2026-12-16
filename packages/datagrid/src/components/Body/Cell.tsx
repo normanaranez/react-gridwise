@@ -1,5 +1,5 @@
 'use client';
-import { memo, type MouseEvent } from 'react';
+import { memo, type CSSProperties, type MouseEvent } from 'react';
 import { FlexRender, type RowData } from '@tanstack/react-table';
 import type { GridCell } from '../../types';
 import { useGridUi } from '../GridContext';
@@ -23,6 +23,8 @@ export interface CellProps<TData extends RowData> {
   rowHeight: number | undefined;
   /** Width as a prop so memoized cells update on resize. */
   width: number;
+  /** `meta.cellBgColor` resolved for this cell, as a prop so it updates with the value. */
+  bg?: string | undefined;
   /** Editing state as props, so only the affected cells re-render. */
   editable?: boolean;
   /** An editor is open in this cell; `editorActive` when it should hold focus. */
@@ -45,6 +47,7 @@ function CellInner<TData extends RowData>({
   edges,
   rowHeight,
   width,
+  bg,
   editable,
   editing,
   editorActive,
@@ -113,6 +116,7 @@ function CellInner<TData extends RowData>({
       data-edit-status={editStatus === 'saving' ? 'saving' : undefined}
       data-edit-error={editError ? true : undefined}
       data-fill={fillPreview || undefined}
+      data-bg={bg ? true : undefined}
       aria-busy={editStatus === 'saving' || undefined}
       aria-invalid={editError && !editing ? true : undefined}
       onMouseDown={editing ? undefined : onMouseDown}
@@ -140,7 +144,8 @@ function CellInner<TData extends RowData>({
         }
       }}
       className={`dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border ${justify[align]}${fillCorner ? ' relative' : ''} ${ui.classNames.cell ?? ''}`}
-      style={{ width, minHeight: rowHeight }}
+      // A variable, not background-color, so the stylesheet can still paint hover, selection and ranges over it.
+      style={bg ? ({ width, minHeight: rowHeight, '--dg-cell-bg': bg } as CSSProperties) : { width, minHeight: rowHeight }}
     >
       {editing && editor !== 'checkbox' ? (
         content

@@ -35,6 +35,7 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
   const isSystem = isSystemColumn(id);
   const label = grid.getLabel(id);
   const { headerAlign } = grid.actions.getAlign(id);
+  const headerBg = column.columnDef.meta?.headerBgColor;
   const menuRef = useRef<HTMLButtonElement>(null);
   const filterRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,7 +107,12 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
         setMenuOpen(true);
       }}
       className={`dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${canSort ? 'cursor-pointer' : ''} ${over ? 'bg-dg-hover' : ''} ${ui.classNames.headerCell ?? ''}`}
-      style={{ ...style, fontWeight: 'var(--dg-header-font-weight)' as CSSProperties['fontWeight'] }}
+      style={{
+        ...style,
+        fontWeight: 'var(--dg-header-font-weight)' as CSSProperties['fontWeight'],
+        // While a column is dragged over it, the hover colour marks the drop target.
+        ...(headerBg && !over ? { backgroundColor: headerBg } : {}),
+      }}
     >
       {over ? <span aria-hidden className="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent" /> : null}
       <div className={`flex min-w-0 flex-1 items-center gap-1 ${justify[headerAlign]}`}>
@@ -123,6 +129,7 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
       {canFilter || !isSystem ? (
         <span
           className={`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${menuOpen || filterOpen ? 'opacity-100' : ''}`}
+          style={headerBg ? { backgroundColor: headerBg } : undefined}
         >
           {canFilter ? (
             <button
