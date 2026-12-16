@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.5.0
+
+### Minor Changes
+
+- [#59](https://github.com/normanaranez/react-gridwise/pull/59) [`21d9f11`](https://github.com/normanaranez/react-gridwise/commit/21d9f1120cc4832fb1e376c55bd0e5e37a25ab20) Thanks [@normanaranez](https://github.com/normanaranez)! - Size columns to fit the grid's width. Turn on `fitColumns` to fit on first render and again whenever the grid's width changes or a column is shown or hidden, or fit once with the header menu's new "Size columns to fit" item or `ref.sizeColumnsToFit()`. Columns keep their proportions and never pass their `minSize`/`maxSize`; `meta.fit: false` keeps a column at its own width.
+
 ## 4.4.0
 
 ### Minor Changes
