@@ -18,7 +18,7 @@ import type { DataGridProps, DataGridRef, ExportOptions, GridColumn, GridColumnD
 import type { TreeState } from './features/tree/useTreeData';
 import { useDataGrid } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
-import { getLeafIds } from './core/columnTree';
+import { fitWidths, getLeafIds } from './core/columnTree';
 import { GridUiContext, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
@@ -660,6 +660,51 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     [navColumns, table, grid.actions, theme, density],
   );
 
+  /* ---------------------------- size to fit ----------------------------- */
+
+  // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
+  const fitToWidth = (record: boolean) => {
+    const width = scrollRef.current?.clientWidth;
+    if (!width) return;
+    let available = width;
+    const fit: { id: string; size: number; minSize?: number; maxSize?: number }[] = [];
+    for (const col of table.getVisibleLeafColumns()) {
+      const meta = col.columnDef.meta;
+      if (isSystemColumn(col.id) || meta?.fit === false || meta?.resizable === false) available -= col.getSize();
+      else fit.push({ id: col.id, size: col.getSize(), minSize: col.columnDef.minSize, maxSize: col.columnDef.maxSize });
+    }
+    const changed: Record<string, number> = {};
+    for (const [id, size] of Object.entries(fitWidths(fit, available))) {
+      if (size !== table.getColumn(id)?.getSize()) changed[id] = size;
+    }
+    const columnIds = Object.keys(changed);
+    if (!columnIds.length) return;
+    if (record) grid.actions.setColumnSizes(changed);
+    else {
+      grid.configApi.update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...changed } }), { type: 'resize', columnIds }, { history: false });
+    }
+  };
+  const fitRef = useRef(fitToWidth);
+  fitRef.current = fitToWidth;
+  const sizeColumnsToFit = useCallback(() => fitRef.current(true), []);
+
+  const fitColumns = !!props.fitColumns;
+  const visibleLeafKey = table.getVisibleLeafColumns().map((c) => c.id).join('\u0000');
+  // Fit once the stored layout is read, then again when the grid's width or the visible columns change.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!fitColumns || !grid.configApi.hydrated || !el) return;
+    fitRef.current(false);
+    let last = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === last) return;
+      last = el.clientWidth;
+      fitRef.current(false);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [fitColumns, grid.configApi.hydrated, visibleLeafKey]);
+
   /* -------------------------------- hotkeys ------------------------------ */
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -831,6 +876,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       exportData,
       copySelection: () => copySelection(),
       autosizeColumns: autosize,
+      sizeColumnsToFit,
       setPagination: (next) => grid.pagination?.setPagination(next),
       scrollToRow: (index) => rowVirtualizer.scrollToIndex(index, { align: 'start' }),
       refresh: data.refresh,
@@ -857,7 +903,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       },
       stopEditing: (options) => editing.stop(options),
     }),
-    [grid, rows, exportData, copySelection, autosize, rowVirtualizer, data.refresh],
+    [grid, rows, exportData, copySelection, autosize, sizeColumnsToFit, rowVirtualizer, data.refresh],
   );
 
   /* ------------------------- apply default view -------------------------- */
@@ -894,6 +940,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     filterOpenFor,
     setFilterOpenFor,
     autosize,
+    sizeColumnsToFit,
     focusCell,
     moveRowEditor,
     copyRange: copySelection,
