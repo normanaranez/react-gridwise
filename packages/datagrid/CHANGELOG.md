@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.3.1
+
+### Patch Changes
+
+- [#55](https://github.com/normanaranez/react-gridwise/pull/55) [`c7804c9`](https://github.com/normanaranez/react-gridwise/commit/c7804c9d7bbec3c6fd4f9babbd8cf9e1ba28e503) Thanks [@normanaranez](https://github.com/normanaranez)! - Menus and popovers now take focus as soon as they open, so pressing Escape (or any key) straight after a right-click or Shift+F10 reaches the menu instead of the cell behind it.
+
 ## 4.3.0
 
 ### Minor Changes
