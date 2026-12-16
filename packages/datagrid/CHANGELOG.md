@@ -1,5 +1,15 @@
 # @normanaranez/react-gridwise
 
+## 4.4.0
+
+### Minor Changes
+
+- [#57](https://github.com/normanaranez/react-gridwise/pull/57) [`f52d67e`](https://github.com/normanaranez/react-gridwise/commit/f52d67e4d2c51bcb1f08a111fdb0cb0bdb0a7f6e) Thanks [@normanaranez](https://github.com/normanaranez)! - Columns can set background colours: `meta.headerBgColor` for the header, and `meta.cellBgColor` for the cells, either one colour or a function of the value and row (for colour scales or flagging values). Row hover, selection and ranges still show over coloured cells. See the new Column Colors page.
+
+### Patch Changes
+
+- [#57](https://github.com/normanaranez/react-gridwise/pull/57) [`f52d67e`](https://github.com/normanaranez/react-gridwise/commit/f52d67e4d2c51bcb1f08a111fdb0cb0bdb0a7f6e) Thanks [@normanaranez](https://github.com/normanaranez)! - Hovered and selected rows are highlighted again: the highlight was painted behind the cells, so it never showed.
+
 ## 4.3.1
 
 ### Patch Changes
