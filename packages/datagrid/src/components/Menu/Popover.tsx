@@ -75,10 +75,11 @@ export function Popover({
     if (!open) return;
     const previous = (document.activeElement as HTMLElement | null) ?? anchor;
     if (autoFocus) {
-      const id = requestAnimationFrame(() => {
-        const first = ref.current?.querySelector<HTMLElement>(FOCUSABLE);
-        (first ?? ref.current)?.focus();
-      });
+      const focusIn = () => (ref.current?.querySelector<HTMLElement>(FOCUSABLE) ?? ref.current)?.focus();
+      // Focus now, so a key pressed straight after opening (Escape) reaches the
+      // popover, and again next frame to win over the grid's own rAF cell focus.
+      focusIn();
+      const id = requestAnimationFrame(focusIn);
       return () => {
         cancelAnimationFrame(id);
         (anchor ?? previous)?.focus?.();
