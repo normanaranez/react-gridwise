@@ -32,6 +32,8 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   filterOpenFor: string | null;
   setFilterOpenFor: (id: string | null) => void;
   autosize: (columnIds?: string[]) => void;
+  /** Sizes the visible columns to fill the grid's width (an undo step). */
+  sizeColumnsToFit: () => void;
   /** Focuses a grid cell (e.g. after an editor closes). */
   focusCell: (rowId: string, columnId: string) => void;
   /** Row editing: moves to the row's next or previous editor without saving. */

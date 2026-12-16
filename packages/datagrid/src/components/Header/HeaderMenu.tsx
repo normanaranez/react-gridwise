@@ -66,6 +66,7 @@ export function useHeaderMenuItems<TData extends RowData>(column: GridColumn<TDa
     items.push(
       { id: 'autosize', label: t.autosizeColumn, icon: <IconColumns />, separatorBefore: true, onSelect: () => ui.autosize(leafIds) },
       { id: 'autosizeAll', label: t.autosizeAll, onSelect: () => ui.autosize() },
+      { id: 'sizeColumnsToFit', label: t.sizeColumnsToFit, onSelect: () => ui.sizeColumnsToFit() },
     );
   }
   if (!isGroup && ui.props.showGroupPanel && grid.groupingEnabled) {
