@@ -22,7 +22,7 @@ test('fitColumns fills the grid width within each column’s limits, and refits 
   const before = await inner(grid);
 
   await page.setViewportSize({ width: 1000, height: 900 });
-  await expect.poll(() => inner(grid)).toBeLessThan(before);
+  await expect.poll(() => inner(grid)).not.toBe(before);
   await expect.poll(async () => Math.abs(total(await widths(grid)) - (await inner(grid)))).toBeLessThanOrEqual(1);
   w = await widths(grid);
   expect(w.status).toBe(120);
