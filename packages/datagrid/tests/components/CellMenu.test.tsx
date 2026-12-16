@@ -53,6 +53,17 @@ describe('cell context menu', () => {
     }
   });
 
+  // A key pressed straight after the right-click (before the next frame) must reach the menu, or Escape
+  // lands on the cell and the menu stays open (the flaky cell-menu e2e).
+  it('the menu takes focus as soon as it opens, so an immediate Escape closes it', () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 0);
+    renderGrid();
+    fireEvent.contextMenu(cell('a', 'name'));
+    expect(menu().contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('Copy copies the cell, and Copy with headers adds the column name', async () => {
     renderGrid();
     fireEvent.contextMenu(cell('b', 'dept'));
