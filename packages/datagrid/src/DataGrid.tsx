@@ -105,6 +105,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     classNames = {},
     sidebar,
     height = 480,
+    width = '100%',
   } = props;
   const sidebarTabs = resolveSidebarTabs(sidebar);
   // With every tab off there is nothing to show, so there is no sidebar or toggle.
@@ -1033,7 +1034,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           data-dg-theme={theme.name}
           data-dg-density={density}
           className={`dg-root relative flex flex-col overflow-hidden border border-dg-border ${classNames.root ?? ''}`}
-          style={{ ...(cssVars as CSSProperties), height }}
+          // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
+          style={{ ...(cssVars as CSSProperties), height, width, boxSizing: 'border-box' }}
         >
           {props.toolbar ? props.toolbar(defaultToolbar) : defaultToolbar}
           <ColumnDndContext axis={props.showGroupPanel && grid.groupingEnabled ? 'free' : 'horizontal'} onMove={onHeaderDrop} getLabel={grid.getLabel} container={portal}>
