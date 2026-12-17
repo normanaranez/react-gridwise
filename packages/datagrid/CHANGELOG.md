@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.7.1
+
+### Patch Changes
+
+- [#70](https://github.com/normanaranez/react-gridwise/pull/70) [`e57b2a9`](https://github.com/normanaranez/react-gridwise/commit/e57b2a9c29baaacce33524c4b828ce6b925d1f27) Thanks [@normanaranez](https://github.com/normanaranez)! - `fitColumns` no longer shows a horizontal scrollbar on high-DPI displays. At 150% scale (for example 4K on Windows) the grid's inner width is a fraction of a pixel, which `clientWidth` rounds, sometimes up, so the fitted columns were up to a pixel too wide. The fit now measures the true width.
+
 ## 4.7.0
 
 ### Minor Changes
