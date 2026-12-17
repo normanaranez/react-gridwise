@@ -1077,7 +1077,10 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
                 }
               }}
               className="relative min-w-0 flex-1 overflow-auto outline-none"
-              style={{ overflowAnchor: 'none' }}
+              // With fitColumns, always keep the vertical scrollbar's room: the fit follows this element's width, and a
+              // scrollbar coming and going changes it. When rows and columns both only just overflow, each scrollbar
+              // makes the other appear and disappear, and the columns would refit every frame (the grid blinks).
+              style={fitColumns ? { overflowAnchor: 'none', scrollbarGutter: 'stable' } : { overflowAnchor: 'none' }}
             >
               {pinnedTopCount ? (
                 // One sticky block, so the pinned rows sit right under the header whatever its height.
