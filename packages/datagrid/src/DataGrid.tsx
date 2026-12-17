@@ -12,9 +12,11 @@ import {
   type ReactElement,
   type Ref,
 } from 'react';
+import { flushSync } from 'react-dom';
+import type { ViewsApi } from './features/persistence/views';
 import { useFormatForDisplay } from '@tanstack/react-hotkeys';
 import type { RowData } from '@tanstack/react-table';
-import type { DataGridProps, DataGridRef, ExportOptions, GridColumn, GridColumnDef, GridLocale } from './types';
+import type { DataGridProps, DataGridRef, ExportOptions, GridColumn, GridColumnDef, GridLocale, SidebarTab } from './types';
 import type { TreeState } from './features/tree/useTreeData';
 import { useDataGrid } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
@@ -107,6 +109,16 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const sidebarTabs = resolveSidebarTabs(sidebar);
   // With every tab off there is nothing to show, so there is no sidebar or toggle.
   const sidebarEnabled = (sidebar?.enabled ?? true) && sidebarTabs.length > 0;
+  // The panel shown lives here, not in the sidebar, so `ref.openSidebar(tab)` can choose it.
+  const [chosenTab, setSidebarTab] = useState<SidebarTab | undefined>(sidebar?.defaultTab);
+  // A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
+  const sidebarTab: SidebarTab = chosenTab && sidebarTabs.includes(chosenTab) ? chosenTab : (sidebarTabs[0] ?? 'columns');
+  // Where focus goes when a panel opened from outside (no button strip) closes: the control that opened it.
+  const sidebarOpener = useRef<HTMLElement | null>(null);
+  useWarnOnce(
+    props.toolbarControls?.sidebarToggle !== undefined,
+    '[DataGrid] toolbarControls.sidebarToggle is deprecated and does nothing: the sidebar has its own buttons. Use ref.openSidebar() for your own control.',
+  );
   const isRtl = props.dir === 'rtl';
 
   /* ------------------------------ grid model ----------------------------- */
@@ -629,6 +641,35 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     [navColumns, grid, data.isServer, props, config, dataRowsInOrder],
   );
 
+  /* ----------------------------- views (ref) ----------------------------- */
+
+  // `ref.views` is one live object: its fields read the latest views, and its actions commit at once, so app code
+  // that calls an action and then re-renders its own controls sees the change.
+  const viewsLatest = useRef(grid.views);
+  viewsLatest.current = grid.views;
+  const liveViews = useMemo<ViewsApi>(() => {
+    const now = (fn: (v: ViewsApi) => void) => flushSync(() => fn(viewsLatest.current));
+    return {
+      get state() {
+        return viewsLatest.current.state;
+      },
+      get activeView() {
+        return viewsLatest.current.activeView;
+      },
+      get modified() {
+        return viewsLatest.current.modified;
+      },
+      apply: (id) => now((v) => v.apply(id)),
+      saveAsNew: (name) => now((v) => v.saveAsNew(name)),
+      saveActive: () => now((v) => v.saveActive()),
+      rename: (id, name) => now((v) => v.rename(id, name)),
+      duplicate: (id) => now((v) => v.duplicate(id)),
+      remove: (id) => now((v) => v.remove(id)),
+      setDefault: (id) => now((v) => v.setDefault(id)),
+      clearActive: () => now((v) => v.clearActive()),
+    };
+  }, []);
+
   /* ------------------------------- autosize ------------------------------ */
 
   const autosize = useCallback(
@@ -877,6 +918,16 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       copySelection: () => copySelection(),
       autosizeColumns: autosize,
       sizeColumnsToFit,
+      setSearch: (text) => grid.actions.setGlobalFilter(text),
+      openSidebar: (tab) => {
+        if (!sidebarEnabled) return;
+        sidebarOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (tab) setSidebarTab(tab);
+        grid.actions.toggleSidebar(true);
+      },
+      closeSidebar: () => grid.actions.toggleSidebar(false),
+      openShortcuts: () => setShortcutsOpen(true),
+      views: liveViews,
       setPagination: (next) => grid.pagination?.setPagination(next),
       scrollToRow: (index) => rowVirtualizer.scrollToIndex(index, { align: 'start' }),
       refresh: data.refresh,
@@ -903,7 +954,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       },
       stopEditing: (options) => editing.stop(options),
     }),
-    [grid, rows, exportData, copySelection, autosize, sizeColumnsToFit, rowVirtualizer, data.refresh],
+    [grid, rows, exportData, copySelection, autosize, sizeColumnsToFit, rowVirtualizer, data.refresh, sidebarEnabled],
   );
 
   /* ------------------------- apply default view -------------------------- */
@@ -969,7 +1020,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const moreThanLoaded = data.hasNextPage || (data.totalCount !== undefined && data.totalCount > rows.length);
 
   const defaultToolbar = showToolbar ? (
-    <Toolbar controls={props.toolbarControls} sidebarEnabled={sidebarEnabled} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs.includes('views')} />
+    <Toolbar controls={props.toolbarControls} viewsEnabled={!!props.storage || !!props.views?.length || sidebarTabs.includes('views')} />
   ) : null;
 
   return (
@@ -1005,7 +1056,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
             </div>
           ) : null}
           <div className="flex min-h-0 flex-1">
-            {sidebarEnabled && sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} open={showSidebar} /> : null}
+            {sidebarEnabled && sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} open={showSidebar} tab={sidebarTab} onTabChange={setSidebarTab} returnFocus={() => (sidebarOpener.current?.isConnected ? sidebarOpener.current : scrollRef.current)} /> : null}
             <div
               ref={scrollRef}
               role={grid.tree || grid.grouped ? 'treegrid' : 'grid'}
@@ -1064,7 +1115,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
                 <FooterTotals />
               ) : null}
             </div>
-            {sidebarEnabled && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} open={showSidebar} /> : null}
+            {sidebarEnabled && !sidebarLeft ? <ColumnsSidebar options={sidebar ?? {}} tabs={sidebarTabs} open={showSidebar} tab={sidebarTab} onTabChange={setSidebarTab} returnFocus={() => (sidebarOpener.current?.isConnected ? sidebarOpener.current : scrollRef.current)} /> : null}
           </div>
           </ColumnDndContext>
           <Pager />

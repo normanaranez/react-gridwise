@@ -51,8 +51,10 @@ If you already pass `sidebar.tabs`, nothing changes: a tab listed there stays on
 The toolbar now shows only the search box. The undo/redo buttons, density picker, export button, shortcuts button and sidebar toggle are off until you turn them on with the new [`toolbarControls`](/features/toolbar) prop. To keep the 1.x toolbar:
 
 ```tsx
-<DataGrid toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }} />
+<DataGrid toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true }} />
 ```
+
+(`sidebarToggle` was part of this list until 4.6, when the sidebar's own button strip replaced it.)
 
 Nothing else changed. Their keyboard shortcuts work either way, and a grid with `showToolbar={false}` looks the same as before.
 

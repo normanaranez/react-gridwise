@@ -45,7 +45,7 @@ function toCode(o: Options): string {
     o.cellSelection && 'cellSelection',
     o.floatingFilters && 'floatingFilters',
     !o.showToolbar && 'showToolbar={false}',
-    o.showToolbar && 'toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true, sidebarToggle: true }}',
+    o.showToolbar && 'toolbarControls={{ undoRedo: true, density: true, export: true, shortcuts: true }}',
     o.sidebar ? 'sidebar={{ columns: true, filters: true, views: true }}' : 'sidebar={{ enabled: false }}',
     o.theme !== 'default' && `theme={themes.${o.theme}}`,
     o.dir === 'rtl' && 'dir="rtl"',

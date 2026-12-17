@@ -7,28 +7,25 @@ import { GlobalSearch } from '../../features/filter/GlobalSearch';
 import { ExportMenu } from '../../features/export/ExportMenu';
 import { Popover } from '../Menu/Popover';
 import { ViewsPanel } from '../Sidebar/ViewsPanel';
-import { IconColumns, IconDownload, IconKeyboard, IconRedo, IconUndo, IconViews } from '../Icons';
+import { IconDownload, IconKeyboard, IconRedo, IconUndo, IconViews } from '../Icons';
 
 const iconBtn =
   'inline-flex h-8 items-center gap-1.5 rounded-dg px-2 text-dg-text hover:bg-dg-hover disabled:opacity-40 aria-pressed:bg-dg-hover aria-expanded:bg-dg-hover';
 
-const DEFAULT_CONTROLS: Required<ToolbarControls> = {
+const DEFAULT_CONTROLS: Required<Omit<ToolbarControls, 'sidebarToggle'>> = {
   search: true,
   undoRedo: false,
   density: false,
   export: false,
   shortcuts: false,
-  sidebarToggle: false,
 };
 
-/** Search, views, undo/redo, density, export, shortcuts and the sidebar toggle. */
+/** Search, views, undo/redo, density, export and shortcuts. */
 export function Toolbar({
   controls: controlsProp,
-  sidebarEnabled,
   viewsEnabled,
 }: {
   controls?: ToolbarControls;
-  sidebarEnabled: boolean;
   viewsEnabled: boolean;
 }) {
   const ui = useGridUi();
@@ -113,18 +110,6 @@ export function Toolbar({
       {controls.shortcuts ? (
         <button type="button" className={iconBtn} aria-label={t.shortcuts} title={title(t.shortcuts, 'help')} onClick={ui.openShortcuts}>
           <IconKeyboard />
-        </button>
-      ) : null}
-      {sidebarEnabled && controls.sidebarToggle ? (
-        <button
-          type="button"
-          className={iconBtn}
-          aria-label={t.toggleSidebar}
-          title={title(t.toggleSidebar, 'toggleSidebar')}
-          aria-pressed={!!grid.config.sidebarOpen}
-          onClick={() => grid.actions.toggleSidebar()}
-        >
-          <IconColumns />
         </button>
       ) : null}
     </div>
