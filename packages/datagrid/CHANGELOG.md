@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.6.1
+
+### Patch Changes
+
+- [#64](https://github.com/normanaranez/react-gridwise/pull/64) [`b04132d`](https://github.com/normanaranez/react-gridwise/commit/b04132d22400c3d2bedf44268496bc9fd1fccb5e) Thanks [@normanaranez](https://github.com/normanaranez)! - The sidebar's button strip and its panel's close button now use the header's text colour, so they stay readable when a theme makes the header dark (they were nearly invisible before).
+
 ## 4.6.0
 
 ### Minor Changes
