@@ -1,5 +1,13 @@
 # @normanaranez/react-gridwise
 
+## 4.6.0
+
+### Minor Changes
+
+- [#61](https://github.com/normanaranez/react-gridwise/pull/61) [`c75279f`](https://github.com/normanaranez/react-gridwise/commit/c75279f65e4a1ee0b5c23168e7716598a4cca0d6) Thanks [@normanaranez](https://github.com/normanaranez)! - Build your own controls outside the grid. New ref methods: `setSearch(text)`, `openSidebar(tab?)`, `closeSidebar()`, `openShortcuts()`, and `views` (list, apply, save, rename, delete and set default saved views). `sidebar.buttons: false` hides the sidebar's button strip so its panels open only from your controls. See the new External Controls page.
+  
+  `toolbarControls.sidebarToggle` is deprecated and no longer adds a toolbar button: the sidebar has its own button strip, and Ctrl/⌘+B still toggles it. It will be removed in the next major version.
+
 ## 4.5.0
 
 ### Minor Changes
