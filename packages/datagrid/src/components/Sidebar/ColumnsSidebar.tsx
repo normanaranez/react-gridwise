@@ -17,13 +17,27 @@ const icons = { columns: IconColumns, filters: IconFilter, views: IconViews } sa
  * shown, and the open panel beside it. A button opens its panel; the open panel's button closes it.
  * Which panel is open is session state; the config only stores whether the sidebar is open.
  */
-export function ColumnsSidebar({ options, tabs, open }: { options: SidebarOptions; tabs: SidebarTab[]; open: boolean }) {
+export function ColumnsSidebar({
+  options,
+  tabs,
+  open,
+  tab,
+  onTabChange: setTab,
+  returnFocus,
+}: {
+  options: SidebarOptions;
+  tabs: SidebarTab[];
+  open: boolean;
+  /** The panel to show (the grid keeps it, so `ref.openSidebar(tab)` can choose it). */
+  tab: SidebarTab;
+  onTabChange: (tab: SidebarTab) => void;
+  /** Where focus goes when the panel closes and there is no button strip to return to. */
+  returnFocus: () => HTMLElement | null;
+}) {
   const { props: uiProps, grid, classNames } = useGridUi();
   const t = grid.locale;
   const uid = useId();
-  const [selected, setTab] = useState<SidebarTab | undefined>(options.defaultTab);
-  // A tab that isn't shown (an old defaultTab, or one turned off later) falls back to the first.
-  const tab: SidebarTab = selected && tabs.includes(selected) ? selected : (tabs[0] ?? 'columns');
+  const buttons = options.buttons !== false;
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const debounced = useDebouncedCallback((v: string) => setSearch(v), { wait: 200 });
@@ -52,7 +66,7 @@ export function ColumnsSidebar({ options, tabs, open }: { options: SidebarOption
     (e.currentTarget.parentElement?.querySelector(`#${CSS.escape(tabId(next))}`) as HTMLElement | null)?.focus();
   };
 
-  const strip = (
+  const strip = buttons ? (
     <div
       role="tablist"
       aria-label={t.columns}
@@ -85,17 +99,18 @@ export function ColumnsSidebar({ options, tabs, open }: { options: SidebarOption
         );
       })}
     </div>
-  );
+  ) : null;
 
   const panel = open ? (
     <div
-      role="tabpanel"
+      // Without the strip there is no tab to belong to: the panel is named by its title instead.
+      role={buttons ? 'tabpanel' : undefined}
       id={panelId}
-      aria-labelledby={tabId(tab)}
+      aria-labelledby={buttons ? tabId(tab) : `${uid}-title`}
       className={`relative z-10 flex w-80 min-w-0 flex-col border-dg-border bg-dg-bg shadow-dg-menu ${start ? 'border-e' : 'border-s'}`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-dg-border bg-dg-header px-3 py-2">
-        <span data-dg-sidebar-title="" className="truncate text-sm font-semibold text-dg-header-text">
+        <span id={`${uid}-title`} data-dg-sidebar-title="" className="truncate text-sm font-semibold text-dg-header-text">
           {labels[tab]}
         </span>
         <button
@@ -103,8 +118,9 @@ export function ColumnsSidebar({ options, tabs, open }: { options: SidebarOption
           aria-label={t.close}
           title={t.close}
           onClick={() => {
-            // The close button goes away with the panel; hand focus to the panel's button rather than <body>.
-            document.getElementById(tabId(tab))?.focus();
+            // The close button goes away with the panel; hand focus to the panel's button (or, without the strip, the
+            // control that opened it) rather than <body>.
+            (buttons ? document.getElementById(tabId(tab)) : returnFocus())?.focus();
             grid.actions.toggleSidebar(false);
           }}
           className="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-muted hover:bg-dg-hover hover:text-dg-text"
