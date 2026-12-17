@@ -90,7 +90,7 @@ export function ColumnsSidebar({
             onKeyDown={onTabKey}
             title={labels[id]}
             className={`flex flex-col items-center gap-2 py-3 text-xs ${start ? 'border-e-2' : 'border-s-2'} ${
-              active ? 'border-dg-accent bg-dg-bg font-semibold text-dg-accent' : 'border-transparent text-dg-muted hover:bg-dg-hover hover:text-dg-text'
+              active ? 'border-dg-accent bg-dg-bg font-semibold text-dg-accent' : 'border-transparent text-dg-header-text hover:bg-dg-bg hover:text-dg-text'
             }`}
           >
             <Icon aria-hidden />
@@ -123,7 +123,7 @@ export function ColumnsSidebar({
             (buttons ? document.getElementById(tabId(tab)) : returnFocus())?.focus();
             grid.actions.toggleSidebar(false);
           }}
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-muted hover:bg-dg-hover hover:text-dg-text"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-dg text-dg-header-text hover:bg-dg-bg hover:text-dg-text"
         >
           <IconClose aria-hidden />
         </button>
