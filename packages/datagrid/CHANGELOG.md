@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.7.0
+
+### Minor Changes
+
+- [#68](https://github.com/normanaranez/react-gridwise/pull/68) [`d78d309`](https://github.com/normanaranez/react-gridwise/commit/d78d309f25cd918e956245f586c75f4efa118816) Thanks [@normanaranez](https://github.com/normanaranez)! - New `width` prop, next to `height`: a number in pixels or any CSS length. It defaults to `'100%'`, so the grid fills its container even inside a flex row, where it used to shrink to its content (pass `width="auto"` for the old behaviour there). The grid's border now counts inside its size (`box-sizing: border-box`), so in an app without a CSS reset `height={480}` makes a grid exactly 480px tall (it was 482px) and `width="100%"` never overflows its container.
+
 ## 4.6.2
 
 ### Patch Changes
