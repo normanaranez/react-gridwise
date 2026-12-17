@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.6.2
+
+### Patch Changes
+
+- [#66](https://github.com/normanaranez/react-gridwise/pull/66) [`133280f`](https://github.com/normanaranez/react-gridwise/commit/133280fce07b54f0cb5aa619303747cf4aa094cd) Thanks [@normanaranez](https://github.com/normanaranez)! - `fitColumns` grids no longer blink when their rows and columns both only just overflow. The grid now always keeps room for its vertical scrollbar while `fitColumns` is on, so the fitted widths don't change as the scrollbar comes and goes (each scrollbar used to make the other appear and disappear, refitting the columns every frame). If you added `scrollbar-gutter: stable` to the grid yourself as a workaround, you can remove it.
+
 ## 4.6.1
 
 ### Patch Changes
