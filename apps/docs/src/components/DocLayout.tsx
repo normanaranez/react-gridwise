@@ -151,6 +151,12 @@ export function DocLayout() {
     if (!location.hash) window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
 
+  // A prerendered page is already on screen when the app mounts: skip the fade-ins until the first navigation.
+  const firstPath = useRef(location.pathname);
+  useEffect(() => {
+    if (location.pathname !== firstPath.current) document.documentElement.classList.remove('gw-prerendered');
+  }, [location.pathname]);
+
   // The built HTML of each route carries its own head; keep it right after client-side navigation too.
   useEffect(() => {
     document.title = pageTitle(page);

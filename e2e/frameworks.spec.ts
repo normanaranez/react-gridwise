@@ -16,6 +16,10 @@ test('the header switches to the same page in another framework', async ({ page 
   await expect(switcher.getByRole('link', { name: /Vue/ })).toHaveAttribute('href', 'https://normanaranez.github.io/vue-gridwise/features/sorting');
   await expect(switcher.getByRole('link', { name: /Angular/ })).toHaveAttribute('href', 'https://normanaranez.github.io/angular-gridwise/features/sorting');
 
+  // Clicking the list's own text (not a link) keeps it open.
+  await switcher.getByText('GridWise for').click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+
   // Escape closes the list and gives focus back to the button.
   await page.keyboard.press('Escape');
   await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -38,6 +42,11 @@ test('the switcher is in the menu on small screens', async ({ page }) => {
   const switcher = page.getByRole('dialog', { name: 'Navigation' }).getByRole('navigation', { name: 'Framework' });
   await switcher.getByRole('button', { name: /React/ }).click();
   await expect(switcher.getByRole('link', { name: /Angular/ })).toHaveAttribute('href', 'https://normanaranez.github.io/angular-gridwise/getting-started');
+
+  // Escape closes only the list, not the menu around it.
+  await page.keyboard.press('Escape');
+  await expect(switcher.getByRole('button', { name: /React/ })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
 });
 
 test('the overview lists every supported framework with its package and docs', async ({ page }) => {

@@ -26,8 +26,20 @@ export function FrameworkSwitcher({ className = '', align = 'start' }: { classNa
     const onPointer = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpenOn(null);
     };
+    // On the document, because clicking the list's own text leaves focus on the body; in the capture
+    // phase, so stopping it keeps a drawer around the switcher from closing too.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpenOn(null);
+      button.current?.focus();
+    };
     document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey, true);
+    };
   }, [open]);
 
   return (
@@ -35,16 +47,11 @@ export function FrameworkSwitcher({ className = '', align = 'start' }: { classNa
       ref={root}
       aria-label="Framework"
       className={`relative ${className}`}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
-          // Close only the list, not a drawer around it.
-          e.stopPropagation();
-          setOpen(false);
-          button.current?.focus();
-        }
-      }}
       onBlur={(e) => {
-        if (open && !root.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+        // Only when focus moves to something else: clicking the list's own text blurs to nothing
+        // (outside clicks are handled on pointerdown).
+        const next = e.relatedTarget as Node | null;
+        if (open && next && !root.current?.contains(next)) setOpen(false);
       }}
     >
       <button
