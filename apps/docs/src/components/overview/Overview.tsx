@@ -3,6 +3,7 @@ import { Bento } from '../landing/Bento';
 import { CodeToResult } from '../landing/CodeToResult';
 import { Community } from '../landing/Community';
 import { Comparison } from '../landing/Comparison';
+import { Frameworks } from '../landing/Frameworks';
 import { Hero } from '../landing/Hero';
 import { LazyMount } from '../landing/LazyMount';
 import { PerfShowcase } from '../landing/PerfShowcase';
@@ -81,6 +82,8 @@ export function Overview() {
       </section>
 
       <Comparison />
+
+      <Frameworks />
 
       <section className="ov-section" aria-labelledby="included">
         <div className="ov-container">
