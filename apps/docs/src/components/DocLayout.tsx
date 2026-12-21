@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
-import { allPages, nav } from '../nav';
+import { allPages, nav, pageTitle } from '../nav';
 import { RepoLinks } from './RepoLinks';
 import { ExampleSettings } from './site/ExampleSettings';
+import { FrameworkSwitcher } from './site/FrameworkSwitcher';
 import { CloseIcon } from './site/Icons';
 import { SiteFooter } from './site/SiteFooter';
 import { SiteHeader } from './site/SiteHeader';
@@ -129,6 +130,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <RepoLinks />
           <SponsorButton />
         </div>
+        <FrameworkSwitcher className="self-start" />
         <ExampleSettings showLabel />
         <SideNav onNavigate={onClose} />
       </div>
@@ -148,6 +150,13 @@ export function DocLayout() {
   useEffect(() => {
     if (!location.hash) window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
+
+  // The built HTML of each route carries its own head; keep it right after client-side navigation too.
+  useEffect(() => {
+    document.title = pageTitle(page);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = __SITE_URL__ + slug;
+  }, [page, slug]);
 
   return (
     <div className="flex min-h-screen flex-col">

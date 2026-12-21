@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
 import { Example } from './Example';
 import { InstallTabs } from './InstallTabs';
+import { OtherFrameworks } from './OtherFrameworks';
 import { PropsTable } from './PropsTable';
 
 /** Element overrides for MDX pages: internal links use the router. */
@@ -10,6 +11,7 @@ export const mdxComponents = {
     href.startsWith('/') ? <Link to={href} {...props} /> : <a href={href} target="_blank" rel="noreferrer" {...props} />,
   Example,
   InstallTabs,
+  OtherFrameworks,
   PropsTable,
   Callout,
   AdvancedBadge,

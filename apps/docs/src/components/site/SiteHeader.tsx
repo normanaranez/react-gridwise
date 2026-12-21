@@ -2,6 +2,7 @@ import { NavLink } from 'react-router';
 import { RepoLinks } from '../RepoLinks';
 import { BrandLogo } from './BrandLogo';
 import { ExampleSettings } from './ExampleSettings';
+import { FrameworkSwitcher } from './FrameworkSwitcher';
 import { MenuIcon } from './Icons';
 import { CoffeeButton, SponsorButton } from './SponsorButton';
 import { ThemeToggle } from './ThemeToggle';
@@ -31,6 +32,7 @@ export function SiteHeader({ onOpenMenu, menuOpen, searchSlot }: { onOpenMenu: (
         <span className="hidden rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-fg-muted sm:inline">
           v{__LIB_VERSION__}
         </span>
+        <FrameworkSwitcher className="ms-2 hidden md:block" />
         <nav aria-label="Main" className="ms-4 hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => (
             <NavLink

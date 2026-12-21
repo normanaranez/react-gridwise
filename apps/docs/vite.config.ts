@@ -7,18 +7,21 @@ import react from '@vitejs/plugin-react'
 import rehypeSlug from 'rehype-slug'
 import remarkGfm from 'remark-gfm'
 import { defineConfig } from 'vite'
+import { seoPages } from './scripts/seo-pages.ts'
 
 const lib = (p: string) => fileURLToPath(new URL(`../../packages/datagrid/src/${p}`, import.meta.url))
 
-const libVersion: string = JSON.parse(
+const libPackage: { version: string; homepage: string } = JSON.parse(
   readFileSync(new URL('../../packages/datagrid/package.json', import.meta.url), 'utf8'),
-).version
+)
+const libVersion = libPackage.version
+const siteUrl = libPackage.homepage.replace(/\/?$/, '/')
 
 // The docs consume the library's source directly so edits hot-reload.
 export default defineConfig({
   base: process.env.DOCS_BASE ?? '/',
   // Shown in the docs header; always matches the library's package.json.
-  define: { __LIB_VERSION__: JSON.stringify(libVersion) },
+  define: { __LIB_VERSION__: JSON.stringify(libVersion), __SITE_URL__: JSON.stringify(siteUrl) },
   plugins: [
     {
       enforce: 'pre',
@@ -33,6 +36,8 @@ export default defineConfig({
     },
     react({ include: /\.(mdx|tsx?)$/ }),
     tailwindcss(),
+    // Per-route HTML, sitemap and 404 page for the deployed site (the package's homepage).
+    seoPages(siteUrl),
   ],
   resolve: {
     alias: [
