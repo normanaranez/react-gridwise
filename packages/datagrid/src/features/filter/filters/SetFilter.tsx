@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../i18n/LocaleProvider';
 import type { SetFilterValue } from '@gridwise/core';
 import { inputClass, type FilterEditorProps } from './shared';
+import { toSearchText } from '@gridwise/core';
 
 export interface SetFilterProps extends FilterEditorProps<SetFilterValue> {
   /** Distinct values: an array (client data) or a loader (server data). */
@@ -39,8 +40,8 @@ export function SetFilter({ value, onChange, label, options }: SetFilterProps) {
   }, [options]);
 
   const shown = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return q ? all.filter((v) => v.toLowerCase().includes(q)) : all;
+    const q = toSearchText(search.trim());
+    return q ? all.filter((v) => toSearchText(v).includes(q)) : all;
   }, [all, search]);
 
   // No filter value means everything is selected.

@@ -4,7 +4,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import type { Align, PinSide } from '../../types';
 import { useGridUi } from '../GridContext';
-import { getLeafIds, type ColumnNode } from '@gridwise/core';
+import { getLeafIds, toSearchText, type ColumnNode } from '@gridwise/core';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
 import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconGrip, IconGroup } from '../Icons';
 
@@ -150,8 +150,8 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
 export function SidebarTree({ search }: { search: string }) {
   const ui = useGridUi();
   const { grid } = ui;
-  const q = search.trim().toLowerCase();
-  const nodes = q ? filterTree(grid.columnTree, (id) => grid.getLabel(id).toLowerCase().includes(q)) : grid.columnTree;
+  const q = toSearchText(search.trim());
+  const nodes = q ? filterTree(grid.columnTree, (id) => toSearchText(grid.getLabel(id)).includes(q)) : grid.columnTree;
   return (
     <ColumnDndContext axis="vertical" onMove={grid.actions.moveColumn} getLabel={grid.getLabel} container={ui.portal}>
       <TreeLevel nodes={nodes} parentId={null} dragDisabled={!!q} />
