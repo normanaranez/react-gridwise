@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.10.0
+
+### Minor Changes
+
+- [#81](https://github.com/normanaranez/react-gridwise/pull/81) [`3b49bd0`](https://github.com/normanaranez/react-gridwise/commit/3b49bd081604fa548491ef0db88e145beb4aef1a) Thanks [@normanaranez](https://github.com/normanaranez)! - `fillHandle="series"` continues a series of numbers or dates when the fill handle is dragged: `2, 3` gives `4, 5`. `fillHandle` on its own still copies.
+
 ## 4.9.0
 
 ### Minor Changes
