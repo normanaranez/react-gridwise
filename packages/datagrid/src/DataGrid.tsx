@@ -807,7 +807,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
   };
 
-  const fill = useFillHandle(table, editing, !!props.fillHandle);
+  const fill = useFillHandle(table, editing, props.fillHandle);
   const labelColumn = navColumns[0];
   const rowDrag = useRowDrag<TData>({
     enabled: !!props.rowDrag,

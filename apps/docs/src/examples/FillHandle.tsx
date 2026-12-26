@@ -26,6 +26,7 @@ const initial: Task[] = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 // Select a cell (or a block), then drag the small square at its corner down or across to copy it.
+// 'series' makes numbers and dates go on: select the hours 2 and 3 and drag to get 4, 5, 6.
 // Ctrl/Cmd+D fills the selection down from its first row. Ctrl/Cmd+Z undoes a whole fill.
 export default function FillHandle() {
   const [rows, setRows] = useState(initial);
@@ -36,5 +37,5 @@ export default function FillHandle() {
         return mine.length ? mine.reduce((acc, e) => ({ ...acc, [e.columnId]: e.newValue }), r) : r;
       }),
     );
-  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} fillHandle onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
+  return <DataGrid columns={columns} data={rows} getRowId={(r) => r.id} height={420} fillHandle="series" onCellsEdit={onCellsEdit} toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />;
 }
