@@ -24,9 +24,9 @@ interface Drag {
 
 const NONE: FillUi = { corner: null, isPreview: () => false, dragging: false, start: () => {}, over: () => {} };
 
-export function useFillHandle<TData extends RowData>(table: ReactTable<GridFeatures, TData>, editing: EditingInternal<TData>, enabled: boolean): FillUi {
+export function useFillHandle<TData extends RowData>(table: ReactTable<GridFeatures, TData>, editing: EditingInternal<TData>, mode: boolean | 'series' | undefined): FillUi {
   const [drag, setDrag] = useState<Drag | null>(null);
-  const on = enabled && editing.hasEditableColumns && !editing.active;
+  const on = !!mode && editing.hasEditableColumns && !editing.active;
   const ctx = on ? editing.getRangeContext() : undefined;
   const source: FillBounds | null =
     ctx?.bounds ??
@@ -36,8 +36,8 @@ export function useFillHandle<TData extends RowData>(table: ReactTable<GridFeatu
   const cornerRow = source && ctx?.rows[source.maxRowIndex];
   const cornerColumn = source && ctx?.columnIds[source.maxColumnIndex];
 
-  const latest = useRef({ ctx, drag, editing, table });
-  latest.current = { ctx, drag, editing, table };
+  const latest = useRef({ ctx, drag, editing, table, mode });
+  latest.current = { ctx, drag, editing, table, mode };
 
   const preview = useMemo(() => {
     if (!drag?.target || !ctx) return null;
@@ -64,10 +64,10 @@ export function useFillHandle<TData extends RowData>(table: ReactTable<GridFeatu
   useEffect(() => {
     if (!drag) return;
     const finish = () => {
-      const { drag: d, editing: edit, table: tbl, ctx: c } = latest.current;
+      const { drag: d, editing: edit, table: tbl, ctx: c, mode: m } = latest.current;
       setDrag(null);
       if (!d?.target || !c) return;
-      const filled = edit.fill(d.source, d.target);
+      const filled = edit.fill(d.source, d.target, m === 'series');
       const first = filled && c.rows[filled.minRowIndex];
       const last = filled && c.rows[filled.maxRowIndex];
       const firstColumn = filled && c.columnIds[filled.minColumnIndex];
