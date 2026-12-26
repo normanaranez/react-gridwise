@@ -13,12 +13,13 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `packages/datagrid/src/core/useDataGrid.ts` | All grid logic without markup (also the headless entry) |
 | `packages/datagrid/src/DataGrid.tsx` | The styled component: layout, keyboard navigation, export, ref API |
 | `packages/datagrid/src/features/<area>/` | One folder per feature (grouping, tree, selection, filter, export, …) |
-| `packages/datagrid/src/features/i18n/locales/en.ts` | Every UI string (`GridLocale` interface + `en` values) |
+| `../core-gridwise/packages/core/src/features/i18n/locales/en.ts` | Every UI string (`GridLocale` interface + `en` values), re-exported here |
 | `packages/datagrid/tests/{unit,components,ssr}` | Vitest + Testing Library (jsdom) |
 | `apps/docs/` | Docs site (Vite + React Router + MDX), deployed to https://normanaranez.github.io/react-gridwise/ |
 | `apps/docs/src/examples/*.tsx` | Live examples, used in MDX as `<Example name="File" />`; `mockApi.ts` is the fake backend |
 | `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
 | `docs/superpowers/{specs,plans}/` | Design specs and implementation plans, one pair per feature |
+| `../core-gridwise` | `@gridwise/core`: the framework-free logic the React, Vue, Svelte and Angular grids share (filters, editing, export, clipboard, saved config, themes, English locale) |
 
 Naming: the product is **GridWise** (docs header, page titles, prose); the npm package is `@gridwise/react`; the React component stays `<DataGrid>` (public API).
 
@@ -26,7 +27,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 
 ## Rules (always)
 
-1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
+1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` of `@gridwise/core` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
 4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
@@ -34,6 +35,7 @@ Default branch: `master` (not `main`). Releases come from Changesets via `.githu
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change (see [Self-learning](#self-learning)).
 8. **Run the full test suites for any feature a change touches.** Not just the new or nearby tests: `pnpm test` and the whole `pnpm test:e2e:docker` run, and read the output, before calling a step done.
+9. **Framework-free logic belongs in `@gridwise/core`, not here.** Pure functions, stores without reactivity, constants, locale strings and themes go there; components, hooks, drag and drop, and anything typed with TanStack Table stay. Change core first, test it here before its release with `node scripts/use-local-core.mjs ../react-gridwise` (run in `../core-gridwise`; `--restore` undoes it), release it, then raise the `@gridwise/core` range. Never commit that override, a `file:` or `link:` dependency, or core's source. `types.ts` keeps the public types, and core has its own copy of the framework-free ones: change both (`coreTypes.test.ts` fails when they differ).
 
 ## Commands
 
@@ -56,7 +58,7 @@ The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test &
 
 ## Testing standards
 
-- **Test behaviour through the public surface.** Render `<DataGrid>`, act like a user, and assert on what's on screen (roles, names, text, ARIA attributes) and on callback arguments (`onSelectionChange`, `onConfigChange`). Unit-test pure modules (`serverGroups.ts`, `filterFns`, `export`) directly.
+- **Test behaviour through the public surface.** Render `<DataGrid>`, act like a user, and assert on what's on screen (roles, names, text, ARIA attributes) and on callback arguments (`onSelectionChange`, `onConfigChange`). Pure modules (`serverGroups.ts`, `filterFns`, `export`) are unit-tested in `@gridwise/core`.
 - **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
 - **Where tests go:** `tests/components/<Feature>.test.tsx` for UI behaviour, `tests/unit/<module>.test.ts` for pure logic, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout), and add new pages with grids to the `pages` list in `e2e/a11y.spec.ts`.
 - **Server data in tests:** fake `fetchPage`/`fetchGroups` with `vi.fn`. For ordering bugs, hold promises open and resolve them out of order.
@@ -75,7 +77,7 @@ The definition of done for a change: `pnpm lint && pnpm typecheck && pnpm test &
 - New behaviour is opt-in, and disabled features render nothing extra. For example, all grouping UI appears only with `showGroupPanel`, and grouping is off with `treeData` or `renderDetail`.
 - Built-in columns use ids starting with `__` (`SELECT_COLUMN_ID`, the expand column) or `dg-tree`. Skip them with `isSystemColumn`.
 - Callbacks stored in column meta or props that users write with narrower types use `BivariantFn` (`types.ts`).
-- Development-only warnings go through `core/warnOnce.ts` (`useWarnOnce`).
+- Development-only warnings go through `core/warnOnce.ts` (`useWarnOnce`), or core's `warnOnce` outside a component.
 - Comments explain *why*, not *what*. Keep JSDoc on everything in `types.ts`, because the docs props tables are generated from it.
 - Docs: each user-facing change updates or adds an MDX page with a small runnable example in `apps/docs/src/examples/`. Internal links look like `[Tree Data](/features/tree-data)`.
 - Commits: Conventional Commits, `type(scope): imperative lower-case summary` (`feat(grouping): …`, `fix(filter): …`, `docs: …`, `test(grouping): …`).
