@@ -46,6 +46,7 @@ import {
   type ExportTable,
   type NavigationKey,
 } from '@gridwise/core';
+import { ownElement } from './components/ownElement';
 import { GridUiContext, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
@@ -247,7 +248,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     const id = requestAnimationFrame(() => {
       // An open editor keeps focus; the cell gets it back when the editor closes.
       if (editingRef.current.active) return;
-      const el = scrollRef.current?.querySelector<HTMLElement>(
+      const el = ownElement(
+        scrollRef.current,
         `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`,
       );
       el?.focus({ preventScroll: true });
@@ -278,7 +280,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
           id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
           table.setFocusedCell(id, columnId);
         }
-        const el = scrollRef.current?.querySelector<HTMLElement>(
+        const el = ownElement(
+          scrollRef.current,
           `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`,
         );
         el?.focus({ preventScroll: true });
@@ -774,7 +777,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       if (!isGridTarget(e.target, el) || editingRef.current.active) return;
       const f = table.getFocusedCell();
       const anchor = f
-        ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+        ? ownElement(el, `[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
         : null;
       if (!f || !anchor) return;
       e.preventDefault();
@@ -821,7 +824,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     locale,
     refocus: (rowId) =>
       requestAnimationFrame(() => {
-        scrollRef.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+        ownElement(scrollRef.current, `[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
       }),
   });
   const fillDown = () => {

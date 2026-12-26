@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 import type { RowData } from '@tanstack/react-table';
 import type { Virtualizer } from '@tanstack/react-virtual';
+import { isOwnElement } from '../../components/ownElement';
 import type { GridRow, RowDropEvent } from '../../types';
 import {
   blockedIds,
@@ -196,7 +197,7 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
   const targetAt = (rowId: string, x: number, y: number): DropTarget | null => {
     const el = document.elementFromPoint?.(x, y)?.closest<HTMLElement>('[data-row-id]');
     const scroll = latest.current.scrollRef.current;
-    if (!el || !scroll?.contains(el)) return null;
+    if (!el || !scroll || !isOwnElement(scroll, el)) return null;
     const id = el.getAttribute('data-row-id') as string;
     const rows = slotRows();
     const dragIndex = rows.findIndex((r) => r.id === rowId);
@@ -284,6 +285,14 @@ export function useRowDrag<TData extends RowData>(args: UseRowDragArgs<TData>): 
       document.body.style.cursor = previous;
     };
   }, [pointerDrag]);
+
+  // `rowDrag` turned off ends a drag in progress, with no drop: the window key handler would keep swallowing keys.
+  useEffect(() => {
+    if (args.enabled) return;
+    pointer.current = null;
+    keyboard.current = null;
+    setState(null);
+  }, [args.enabled]);
 
   if (!args.enabled) return NO_DRAG as RowDragUi<TData>;
   const dragged = state ? rowById(state.rowId) : undefined;

@@ -2,6 +2,7 @@
 import type { RowData } from '@tanstack/react-table';
 import type { GridRow } from '../../types';
 import { useGridUi } from '../../components/GridContext';
+import { pageOffset } from '../../components/Body/Row';
 import { CellErrorBoundary } from '../../components/Body/CellErrorBoundary';
 import { isSystemColumn } from '../../core/columns';
 
@@ -15,8 +16,8 @@ export function DetailRow<TData extends RowData>({ row, index }: { row: GridRow<
   const { renderDetail, detailHeight = 'auto' } = ui.props;
   if (!renderDetail) return null;
   const width = scrollRef.current?.clientWidth;
-  // The number a screen reader announces for the row itself (Row's aria-rowindex counts the header rows).
-  const rowNumber = ui.headerRowCount + index + 1;
+  // The number a screen reader announces for the row itself (Row's aria-rowindex).
+  const rowNumber = ui.headerRowCount + (ui.props.pinnedTopRows?.length ?? 0) + pageOffset(grid) + index + 1;
   // A row may only contain cells: the panel sits in one cell spanning the row, pinned to the visible width.
   return (
     <div role="gridcell" aria-colspan={row.getVisibleCells().length} data-dg-detail="" className="sticky start-0" style={{ width }}>

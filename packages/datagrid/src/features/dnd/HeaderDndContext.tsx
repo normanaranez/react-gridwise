@@ -102,7 +102,11 @@ export function ColumnDndContext({
           : `Column ${getLabel(String(active.id))} cannot move outside its group.`
         : `Column ${getLabel(String(active.id))} is no longer over a drop target.`,
     onDragEnd: ({ active, over }) =>
-      over ? `Dropped column ${getLabel(String(active.id))} at ${getLabel(String(over.id))}.` : `Drop cancelled.`,
+      !over
+        ? `Drop cancelled.`
+        : getDragData(over.data) === null
+          ? `Dropped column ${getLabel(String(active.id))} on the group-by panel.`
+          : `Dropped column ${getLabel(String(active.id))} at ${getLabel(String(over.id))}.`,
     onDragCancel: ({ active }) => `Moving column ${getLabel(String(active.id))} was cancelled.`,
   };
 
