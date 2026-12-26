@@ -1,5 +1,21 @@
 # @normanaranez/react-gridwise
 
+## 4.8.0
+
+### Minor Changes
+
+- [#77](https://github.com/normanaranez/react-gridwise/pull/77) [`1c0eccf`](https://github.com/normanaranez/react-gridwise/commit/1c0eccf83c9d532d1d91cb64f44e97830fee05cb) Thanks [@normanaranez](https://github.com/normanaranez)! - Users can rename columns with `columnRenaming`: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout (`config.columnLabels`) and used in menus, filters and exports, and the column's id doesn't change. Lock a column with `meta: { renamable: false }`, or rename from code with `grid.actions.renameColumn`.
+
+### Patch Changes
+
+- [#76](https://github.com/normanaranez/react-gridwise/pull/76) [`1e4fb36`](https://github.com/normanaranez/react-gridwise/commit/1e4fb366d2f1ba280b726cf8ec1dd307e7d560aa) Thanks [@normanaranez](https://github.com/normanaranez)! - Bug fixes:
+  
+  - A layout change made less than 300 ms before the grid goes away is now saved. It used to be lost.
+  - With a nested grid whose row ids match the outer grid's, keyboard focus and row drops stay in the outer grid.
+  - Dropping a header on the group panel is announced as "on the group-by panel", not with the panel's internal id.
+  - A detail panel's row number, as screen readers announce it, matches its row with pinned rows and on later pages.
+  - Turning `rowDrag` off while a row is lifted with the keyboard no longer leaves the keys blocked.
+
 ## 4.7.2
 
 ### Patch Changes
