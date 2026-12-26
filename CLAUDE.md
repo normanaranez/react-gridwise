@@ -50,7 +50,7 @@ Run from the repo root unless noted.
 | `pnpm lint` | oxlint. Two `only-export-components` warnings in `apps/docs/src/components` already exist; add no new ones |
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs (docs `build` regenerates `apps/docs/src/generated/api.json` from `types.ts`, so commit it) |
-| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 128 kB, headless 46 kB, styles 4.5 kB) |
+| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 130 kB, headless 46 kB, styles 4.5 kB) |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
@@ -161,6 +161,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-21: `createBrowserRouter` reads the URL when it is created, so a URL rewrite in `main.tsx` (the `.html` cleanup) must run before it, or the first page is "Page not found".
 - 2026-12-26: A nested grid sits inside the outer grid's scroll element and may reuse its row ids. Look rows up with `ownElement` (`components/ownElement.ts`), never `scrollRef.querySelector('[data-row-id=…]')`.
 - 2026-12-26: TanStack Pacer cancels pending calls on unmount. For a write that must not be lost, pass `onUnmount: (d) => d.flush()`.
+- 2026-12-26: Column renaming took the full bundle to 128.4 kB, so its limit went from 128 to 130 kB (the measured size, rounded up, plus 1 kB). Raise a limit only that way.
+- 2026-12-26: A closing menu gives focus back to its button in an effect cleanup. Something that opens from a menu item must take focus in an effect, not with `autoFocus`, or it is blurred at once.
 - Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
 - Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
 - Earlier: `pkill` patterns can match and kill the shell running them. Stop processes by PID.

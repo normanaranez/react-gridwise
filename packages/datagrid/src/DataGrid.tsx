@@ -421,6 +421,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       const focusedNow = table.getFocusedCell();
       if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
         if (!focusedNow) return;
+        // F2 on a header renames its column (HeaderCell), so it must not edit the cell focused before.
+        if (key === 'edit' && props.columnRenaming && document.activeElement?.closest('[role="columnheader"]')) return;
         const { row, column } = focusedNow;
         if (key === 'activate' && grid.isGroupRow(row)) {
           toggleGroupRow(row);
@@ -515,7 +517,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       const row = rows[r];
       if (row && c) table.setFocusedCell(row.id, c);
     },
-    [table, rows, navColumns, isRtl, rowHeight, headerRowCount, grid.grouped, grid.isGroupRow],
+    [table, rows, navColumns, isRtl, rowHeight, headerRowCount, grid.grouped, grid.isGroupRow, props.columnRenaming],
   );
 
   /** Column the keyboard is on: the focused header or the focused cell. */

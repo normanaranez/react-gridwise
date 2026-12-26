@@ -16,8 +16,8 @@ import {
   IconPin,
 } from '../Icons';
 
-/** Builds the header menu entries for a column, honouring its `meta` flags. */
-export function useHeaderMenuItems<TData extends RowData>(column: GridColumn<TData>, isGroup: boolean): MenuEntry[] {
+/** Builds the header menu entries for a column, honouring its `meta` flags. `onRename` adds **Rename column**. */
+export function useHeaderMenuItems<TData extends RowData>(column: GridColumn<TData>, isGroup: boolean, onRename?: () => void): MenuEntry[] {
   const ui = useGridUi<TData>();
   const { grid, formatHotkey } = ui;
   const t = grid.locale;
@@ -53,6 +53,9 @@ export function useHeaderMenuItems<TData extends RowData>(column: GridColumn<TDa
       { id: 'pinRight', label: t.pinRight, checked: pinSide === 'right', onSelect: () => grid.actions.pinColumn(id, 'right') },
       { id: 'unpin', label: t.unpin, disabled: !pinSide, onSelect: () => grid.actions.pinColumn(id, false) },
     );
+  }
+  if (onRename) {
+    items.push({ id: 'rename', label: t.renameColumn, shortcut: 'F2', separatorBefore: items.length > 0, onSelect: onRename });
   }
   const target = isGroup ? 'header' : 'cell';
   const current = isGroup ? align.headerAlign : align.align;
@@ -116,15 +119,18 @@ export function HeaderMenu<TData extends RowData>({
   anchor,
   open,
   onClose,
+  onRename,
 }: {
   column: GridColumn<TData>;
   isGroup: boolean;
   anchor: HTMLElement | null;
   open: boolean;
   onClose: () => void;
+  /** Starts renaming the column; left out when it can't be renamed. */
+  onRename: (() => void) | undefined;
 }) {
   const ui = useGridUi<TData>();
-  const items = useHeaderMenuItems(column, isGroup);
+  const items = useHeaderMenuItems(column, isGroup, onRename);
   return (
     <Menu
       open={open}

@@ -6,6 +6,7 @@ import {
   createDefaultConfig,
   migrateConfig,
   parseConfig,
+  mergeConfig,
   sanitizeConfig,
   stableStringify,
   upgradeSchema,
@@ -165,11 +166,7 @@ export function useGridConfig(options: UseGridConfigOptions): GridConfigInternal
   const setConfig = useCallback<GridConfigApi['setConfig']>(
     (partial, source = 'api') => {
       const prev = currentRef.current;
-      // Any config may be in an older grid format (a view, an import, or one an app saved and passes back through
-      // ref.setConfig): upgrade it before merging, or it would take the current schemaVersion and skip its migrations.
-      // Migrations are no-ops on configs already in the current format.
-      const input = upgradeSchema(partial as Record<string, unknown>);
-      const next = sanitizeConfig({ ...prev, ...input }, defaultsRef.current);
+      const next = mergeConfig(prev, partial, defaultsRef.current);
       if (source !== 'storage') pushHistory(prev);
       commit(next, { type: 'set', source });
     },

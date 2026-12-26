@@ -6,12 +6,13 @@ import { FlexRender, type RowData } from '@tanstack/react-table';
 import type { GridHeader } from '../../types';
 import { useGridUi } from '../GridContext';
 import { HeaderMenu } from './HeaderMenu';
+import { RenameInput } from './RenameInput';
 import { Popover } from '../Menu/Popover';
 import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { ResizeHandle } from '../../features/resize/ResizeHandle';
 import { SortIndicator } from '../../features/sort/SortIndicator';
 import { IconFilter, IconMenu } from '../Icons';
-import { isSystemColumn } from '../../core/columns';
+import { isRenamable, isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
@@ -40,6 +41,10 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
   const filterRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const filterOpen = ui.filterOpenFor === id;
+  const [renaming, setRenaming] = useState(false);
+  const info = grid.getColumnInfo(id);
+  const canRename = !!ui.props.columnRenaming && isRenamable(info);
+  const renamed = isRenamable(info) && !!grid.config.columnLabels?.[id];
 
   const sortable = useSortable({
     id,
@@ -61,6 +66,12 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
+    // Before `defaultPrevented`: in an editable grid the grid's own F2 has seen the key and leaves it to the header.
+    if (e.key === 'F2' && canRename) {
+      e.preventDefault();
+      setRenaming(true);
+      return;
+    }
     // dnd-kit's keyboard sensor (Space picks the column up).
     if (!isSystem) sortable.listeners?.onKeyDown?.(e);
     if (e.defaultPrevented) return;
@@ -116,9 +127,13 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
     >
       {over ? <span aria-hidden className="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent" /> : null}
       <div className={`flex min-w-0 flex-1 items-center gap-1 ${justify[headerAlign]}`}>
-        <span className={`truncate ${textAlign[headerAlign]}`}>
-          {header.isPlaceholder ? null : <FlexRender header={header} />}
-        </span>
+        {renaming ? (
+          <RenameInput id={id} onClose={() => setRenaming(false)} />
+        ) : (
+          <span className={`truncate ${textAlign[headerAlign]}`}>
+            {header.isPlaceholder ? null : renamed ? label : <FlexRender header={header} />}
+          </span>
+        )}
         <SortIndicator direction={sorted} index={sortIndex} multi={multiSort} />
       </div>
       {filtered ? (
@@ -126,7 +141,7 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
           <IconFilter fill="currentColor" width={12} height={12} />
         </span>
       ) : null}
-      {canFilter || !isSystem ? (
+      {!renaming && (canFilter || !isSystem) ? (
         <span
           className={`absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ${menuOpen || filterOpen ? 'opacity-100' : ''}`}
           style={headerBg ? { backgroundColor: headerBg } : undefined}
@@ -173,7 +188,7 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
         <ResizeHandle header={header} label={grid.locale.resizeColumn(label)} onAutosize={() => ui.autosize(header.getLeafHeaders().map((h) => h.column.id))} />
       ) : null}
       {menuOpen ? (
-        <HeaderMenu column={column} isGroup={isGroup} anchor={menuRef.current} open onClose={() => setMenuOpen(false)} />
+        <HeaderMenu column={column} isGroup={isGroup} anchor={menuRef.current} open onClose={() => setMenuOpen(false)} onRename={canRename ? () => setRenaming(true) : undefined} />
       ) : null}
       {filterOpen ? (
         <Popover
