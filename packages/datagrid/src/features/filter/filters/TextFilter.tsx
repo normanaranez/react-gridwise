@@ -1,6 +1,6 @@
 'use client';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { TextFilterOp, TextFilterValue } from '../filterFns';
+import type { TextFilterOp, TextFilterValue } from '@gridwise/core';
 import { Field, inputClass, type FilterEditorProps } from './shared';
 
 export function TextFilter({ value, onChange, label }: FilterEditorProps<TextFilterValue>) {

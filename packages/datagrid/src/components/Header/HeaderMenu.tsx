@@ -3,8 +3,7 @@ import type { RowData } from '@tanstack/react-table';
 import type { ContextMenuItem, GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { Menu, type MenuEntry } from '../Menu/Menu';
-import { getLeafIds } from '../../core/columnTree';
-import { TREE_COLUMN_ID } from '../../features/tree/treeData';
+import { getLeafIds, TREE_COLUMN_ID } from '@gridwise/core';
 import {
   IconAlignCenter,
   IconAlignLeft,

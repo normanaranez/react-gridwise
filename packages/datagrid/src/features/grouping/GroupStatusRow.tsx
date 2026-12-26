@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import type { RowData } from '@tanstack/react-table';
 import { useGridUi } from '../../components/GridContext';
-import type { ServerNode } from './serverGroups';
+import type { ServerNode } from '@gridwise/core';
 
 /**
  * The last row of a server group level: loading skeleton, or an error with Retry. When it

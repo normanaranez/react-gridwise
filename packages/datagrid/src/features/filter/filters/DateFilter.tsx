@@ -1,6 +1,6 @@
 'use client';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { DateFilterOp, DateFilterValue } from '../filterFns';
+import type { DateFilterOp, DateFilterValue } from '@gridwise/core';
 import { Field, inputClass, type FilterEditorProps } from './shared';
 
 const PRESETS: DateFilterOp[] = ['today', 'last7Days', 'thisMonth'];

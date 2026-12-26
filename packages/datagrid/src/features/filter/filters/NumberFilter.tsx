@@ -1,6 +1,6 @@
 'use client';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { NumberFilterOp, NumberFilterValue } from '../filterFns';
+import type { NumberFilterOp, NumberFilterValue } from '@gridwise/core';
 import { Field, inputClass, type FilterEditorProps } from './shared';
 
 const toNum = (s: string): number | undefined => (s.trim() === '' ? undefined : Number(s));

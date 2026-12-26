@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatForDisplay } from '@tanstack/react-hotkeys';
 import { useGridUi } from '../GridContext';
-import { resolveHotkeys } from '../../features/hotkeys/useGridHotkeys';
+import { resolveHotkeys } from '@gridwise/core';
 import { IconClose } from '../Icons';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 import type { GridHotkeyAction } from '../../types';

@@ -2,7 +2,7 @@
 import { flexRender, tableFeatures, useTable, type ColumnDef, type RowData } from '@tanstack/react-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../../components/GridContext';
-import { formatValue } from '../../core/format';
+import { formatValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;

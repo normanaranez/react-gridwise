@@ -4,9 +4,8 @@ import { useThrottledCallback } from '@tanstack/react-pacer';
 import type { RowData } from '@tanstack/react-table';
 import { useGridUi } from '../GridContext';
 import { Row, SkeletonRow } from './Row';
-import { isNearEnd } from '../../features/infinite/useInfiniteRows';
+import { isNearEnd, isServerNode } from '@gridwise/core';
 import { GroupRow } from '../../features/grouping/GroupRow';
-import { isServerNode } from '../../features/grouping/serverGroups';
 import { GroupStatusRow } from '../../features/grouping/GroupStatusRow';
 import { DetailRow } from '../../features/detail/DetailRow';
 

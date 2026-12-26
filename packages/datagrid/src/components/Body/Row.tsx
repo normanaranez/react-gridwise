@@ -4,7 +4,7 @@ import type { RowData } from '@tanstack/react-table';
 import type { GridColumn, GridRow } from '../../types';
 import { useGridUi } from '../GridContext';
 import { Cell } from './Cell';
-import { cellBgColor } from '../../core/format';
+import { cellBgColor } from '@gridwise/core';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 
 export interface RowProps<TData extends RowData> {

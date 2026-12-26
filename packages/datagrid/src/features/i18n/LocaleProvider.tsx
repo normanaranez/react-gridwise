@@ -1,18 +1,8 @@
 'use client';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { en, type GridLocale } from './locales/en';
+import { en, mergeLocale, type GridLocale } from '@gridwise/core';
 
 const LocaleContext = createContext<GridLocale>(en);
-
-/** Merges partial overrides over English so new strings never render blank. */
-export function mergeLocale(overrides?: Partial<GridLocale>, base: GridLocale = en): GridLocale {
-  if (!overrides) return base;
-  return {
-    ...base,
-    ...overrides,
-    shortcutLabels: { ...base.shortcutLabels, ...overrides.shortcutLabels },
-  };
-}
 
 export function LocaleProvider({ locale, children }: { locale?: Partial<GridLocale>; children: ReactNode }) {
   const value = useMemo(() => mergeLocale(locale), [locale]);

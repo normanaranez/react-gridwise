@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import type { ReactTable, RowData } from '@tanstack/react-table';
 import type { GridFeatures } from '../../core/features';
 import type { EditingInternal } from '../editing/useCellEditing';
-import { fillTarget, type FillBounds } from './planFill';
+import { fillTarget, type FillBounds } from '@gridwise/core';
 
 export interface FillUi {
   /** The cell that shows the handle, or null (fill off, nothing focused, or editing). */

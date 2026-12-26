@@ -20,35 +20,48 @@ import type { DataGridProps, DataGridRef, ExportOptions, GridColumn, GridColumnD
 import type { TreeState } from './features/tree/useTreeData';
 import { useDataGrid } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
-import { fitWidths, getLeafIds } from './core/columnTree';
+import {
+  buildExportHeaderRows,
+  countVisible,
+  defaultTheme,
+  exportCsv,
+  fitWidths,
+  formatValue,
+  getCopyValue,
+  getExportValue,
+  getLeafIds,
+  groupInsertIndex,
+  innerWidth,
+  isServerNode,
+  mergeBounds,
+  parseConfig,
+  rangeToMatrix,
+  resolveHotkeys,
+  resolveSidebarTabs,
+  resolveTheme,
+  themeToCssVars,
+  toTsv,
+  TREE_COLUMN_ID,
+  writeClipboard,
+  type ExportTable,
+  type NavigationKey,
+} from '@gridwise/core';
 import { GridUiContext, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Toolbar } from './components/Toolbar/Toolbar';
-import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { FilterChips } from './features/filter/FilterChips';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
-import { TREE_COLUMN_ID, countVisible } from './features/tree/treeData';
 import { useGridVirtualizer } from './features/virtual/useGridVirtualizer';
-import { useGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+import { useGridHotkeys } from './features/hotkeys/useGridHotkeys';
 import { LocaleProvider } from './features/i18n/LocaleProvider';
-import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
-import { toTsv, writeClipboard } from './features/range/clipboard';
-import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
-import type { ExportTable } from './features/export/exportModel';
-import { exportCsv } from './features/export/exportCsv';
 import { useThemeContext } from './theme/ThemeProvider';
-import { resolveTheme, themeToCssVars } from './theme/tokens';
-import { defaultTheme } from './theme/presets/default';
-import { parseConfig } from './features/persistence/config';
 import { GroupPanel, GROUP_PANEL_ID } from './features/grouping/GroupPanel';
-import { isServerNode } from './features/grouping/serverGroups';
-import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext, type DropRect } from './features/dnd/HeaderDndContext';
@@ -58,7 +71,6 @@ import { useFillHandle } from './features/fill/useFillHandle';
 import { useRowDrag } from './features/rowDrag/useRowDrag';
 import { createDragColumn } from './features/rowDrag/DragColumn';
 import { RowDragPreview } from './features/rowDrag/RowDragPreview';
-import { formatValue } from './core/format';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
@@ -72,19 +84,6 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
   if (!(target instanceof HTMLElement) || !grid.contains(target)) return false;
   const hit = target.closest(INTERACTIVE);
   return !hit || !grid.contains(hit);
-}
-
-/**
- * The whole pixels a scroll element's content can fill without overflowing. `clientWidth` rounds, sometimes up: at 150%
- * display scale a 17.33px scrollbar leaves e.g. 1857.35px, which it reports as 1858, and columns fitted to that showed
- * a horizontal scrollbar. A block child's width is the unrounded inner width.
- */
-function innerWidth(el: HTMLElement): number {
-  const probe = el.appendChild(document.createElement('div'));
-  const width = probe.getBoundingClientRect().width;
-  probe.remove();
-  // No box means no layout (jsdom): fall back to the rounded width.
-  return width > 0 ? Math.floor(width) : el.clientWidth;
 }
 
 function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
@@ -645,7 +644,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       const fileName = options.fileName ?? 'export';
       const includeHeaders = options.includeHeaders ?? true;
       if (options.format === 'xlsx') {
-        const { exportExcel } = await import('./features/export/exportExcel');
+        const { exportExcel } = await import('@gridwise/core/export-excel');
         await exportExcel(exportTable, fileName, includeHeaders);
       } else {
         exportCsv(exportTable, fileName, includeHeaders);
