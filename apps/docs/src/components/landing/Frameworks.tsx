@@ -17,7 +17,7 @@ export function Frameworks() {
             match, so a team can switch frameworks without learning a new grid.
           </p>
         </Reveal>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2">
           {FRAMEWORKS.map((f, n) => {
             const current = f.id === CURRENT_FRAMEWORK;
             const docsLabel = `${f.name} docs`;
