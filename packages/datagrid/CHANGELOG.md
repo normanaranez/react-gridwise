@@ -1,5 +1,13 @@
 # @normanaranez/react-gridwise
 
+## 4.7.2
+
+### Patch Changes
+
+- [#74](https://github.com/normanaranez/react-gridwise/pull/74) [`2294671`](https://github.com/normanaranez/react-gridwise/commit/22946715c8439b487ebdbdde3cb2ecc3822709cf) Thanks [@normanaranez](https://github.com/normanaranez)! - The framework-independent logic now comes from `@gridwise/core`, a new dependency. The public API and behaviour are unchanged.
+  
+  Development warnings no longer appear in production browser builds.
+
 ## 4.7.1
 
 ### Patch Changes
