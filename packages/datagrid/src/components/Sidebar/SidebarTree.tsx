@@ -4,7 +4,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import type { Align, PinSide } from '../../types';
 import { useGridUi } from '../GridContext';
-import { getLeafIds, type ColumnNode } from '../../core/columnTree';
+import { getLeafIds, type ColumnNode } from '@gridwise/core';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
 import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconGrip, IconGroup } from '../Icons';
 

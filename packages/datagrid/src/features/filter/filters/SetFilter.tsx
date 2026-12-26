@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { SetFilterValue } from '../filterFns';
+import type { SetFilterValue } from '@gridwise/core';
 import { inputClass, type FilterEditorProps } from './shared';
 
 export interface SetFilterProps extends FilterEditorProps<SetFilterValue> {

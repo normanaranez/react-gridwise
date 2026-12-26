@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext, type ReactNode } from 'react';
 import type { ColorMode, Density } from '../types';
-import type { ThemeInput } from './tokens';
+import type { ThemeInput } from '@gridwise/core';
 
 export interface ThemeContextValue {
   theme?: ThemeInput;

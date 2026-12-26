@@ -2,10 +2,19 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { ExpandedState, RowData } from '@tanstack/react-table';
 import type { FilterItem, GridColumnDef, TreeDataOptions } from '../../types';
-import type { GridLocale } from '../i18n/locales/en';
+import {
+  buildTree,
+  defaultExpandedIds,
+  filterTree,
+  isColumnFilterValue,
+  matchFilter,
+  matchGlobal,
+  type GridLocale,
+  type TreeModel,
+  type TreeSource,
+  type VisibleTree,
+} from '@gridwise/core';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
-import { isColumnFilterValue, matchFilter, matchGlobal } from '../filter/filterFns';
-import { buildTree, defaultExpandedIds, filterTree, type TreeModel, type TreeSource, type VisibleTree } from './treeData';
 import { createTreeColumn, wrapColumnsForTree, type TreeRef } from './treeColumns';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;

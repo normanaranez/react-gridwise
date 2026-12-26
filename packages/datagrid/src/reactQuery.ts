@@ -7,7 +7,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 import type { ExternalDataSource, FetchPage, FilterItem, SortItem } from './types';
 import type { DataQuery } from './features/infinite/useInfiniteRows';
-import { stableStringify } from './features/persistence/config';
+import { stableStringify } from '@gridwise/core';
 
 /** Options for `useGridInfiniteQuery`. */
 export interface UseGridInfiniteQueryOptions<TData> {

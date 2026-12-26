@@ -6,4 +6,5 @@ allowBuilds:
   '@parcel/watcher': true
   esbuild: true
 minimumReleaseAgeExclude:
+  - '@gridwise/core'
   - write-excel-file@4.1.10

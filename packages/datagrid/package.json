@@ -90,11 +90,11 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@gridwise/core": "^0.1.1",
     "@tanstack/react-hotkeys": "^0.35.0",
     "@tanstack/react-pacer": "^0.24.1",
     "@tanstack/react-table": "^9.3.1",
-    "@tanstack/react-virtual": "^3.14.32",
-    "write-excel-file": "^4.1.10"
+    "@tanstack/react-virtual": "^3.14.32"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "^14.3.0",

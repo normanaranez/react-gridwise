@@ -5,7 +5,7 @@ import type { RowData } from '@tanstack/react-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter';
-import { isColumnFilterValue, type ColumnFilterValue } from '../../features/filter/filterFns';
+import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { IconFilter } from '../Icons';
 

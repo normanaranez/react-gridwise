@@ -4,7 +4,7 @@ import type { RowData } from '@tanstack/react-table';
 import type { EditMove, GridColumnMeta, GridRow } from '../../types';
 import { useGridUi } from '../../components/GridContext';
 import type { EditingInternal } from './useCellEditing';
-import type { EditorKind } from './parse';
+import type { EditorKind } from './editorKind';
 
 export interface CellEditorHostProps<TData extends RowData> {
   row: GridRow<TData>;
