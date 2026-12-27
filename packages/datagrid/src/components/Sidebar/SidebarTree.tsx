@@ -49,6 +49,7 @@ function TreeItem({ node, dragDisabled }: { node: ColumnNode; dragDisabled: bool
     id: node.id,
     disabled,
     data: { parentId: node.parentId, kind: 'sidebar' },
+    attributes: { roleDescription: t.columnItemRoleDescription },
   });
 
   return (
@@ -81,6 +82,8 @@ function TreeItem({ node, dragDisabled }: { node: ColumnNode; dragDisabled: bool
           <select
             aria-label={`${t.pin} ${label}`}
             className="h-6 rounded-dg border border-dg-input-border bg-dg-input px-1 text-xs"
+            // Longer texts in other languages would squeeze the column's name out.
+            style={{ maxWidth: 96 }}
             value={pinSide || ''}
             onChange={(e) => grid.actions.pinColumn(node.id, (e.target.value || false) as PinSide | false)}
           >

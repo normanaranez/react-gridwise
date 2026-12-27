@@ -50,7 +50,7 @@ function HeaderCellInner<TData extends RowData>({ header, rowSpan, ariaColIndex,
     id,
     disabled: dragDisabled || isSystem,
     data: { parentId, kind: 'header' },
-    attributes: { role: 'columnheader', roleDescription: 'sortable column header', tabIndex: 0 },
+    attributes: { role: 'columnheader', roleDescription: ui.grid.locale.columnHeaderRoleDescription, tabIndex: 0 },
   });
 
   const sorted = column.getIsSorted();

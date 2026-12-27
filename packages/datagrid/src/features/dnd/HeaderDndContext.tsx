@@ -16,6 +16,7 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { restrictToHorizontalAxis, restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import { useGridUi } from '../../components/GridContext';
 
 export interface DropRect {
   left: number;
@@ -75,6 +76,7 @@ export function ColumnDndContext({
   axis: 'horizontal' | 'vertical' | 'free';
   container?: HTMLElement | null;
 }) {
+  const t = useGridUi().grid.locale;
   const [activeId, setActiveId] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -92,22 +94,22 @@ export function ColumnDndContext({
   };
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up column ${getLabel(String(active.id))}.`,
+    onDragStart: ({ active }) => t.columnDragPickedUp(getLabel(String(active.id))),
     onDragOver: ({ active, over }) =>
       over && getDragData(over.data) === null
-        ? `Column ${getLabel(String(active.id))} is over the group-by panel.`
+        ? t.columnDragOverGroupPanel(getLabel(String(active.id)))
         : over
         ? sameParent(active.data, over.data)
-          ? `Column ${getLabel(String(active.id))} is over ${getLabel(String(over.id))}.`
-          : `Column ${getLabel(String(active.id))} cannot move outside its group.`
-        : `Column ${getLabel(String(active.id))} is no longer over a drop target.`,
+          ? t.columnDragOver(getLabel(String(active.id)), getLabel(String(over.id)))
+          : t.columnDragOutsideGroup(getLabel(String(active.id)))
+        : t.columnDragNoTarget(getLabel(String(active.id))),
     onDragEnd: ({ active, over }) =>
       !over
-        ? `Drop cancelled.`
+        ? t.columnDropCancelled
         : getDragData(over.data) === null
-          ? `Dropped column ${getLabel(String(active.id))} on the group-by panel.`
-          : `Dropped column ${getLabel(String(active.id))} at ${getLabel(String(over.id))}.`,
-    onDragCancel: ({ active }) => `Moving column ${getLabel(String(active.id))} was cancelled.`,
+          ? t.columnDroppedOnGroupPanel(getLabel(String(active.id)))
+          : t.columnDropped(getLabel(String(active.id)), getLabel(String(over.id))),
+    onDragCancel: ({ active }) => t.columnDragCancelled(getLabel(String(active.id))),
   };
 
   const onDragStart = (e: DragStartEvent) => setActiveId(String(e.active.id));
@@ -127,10 +129,7 @@ export function ColumnDndContext({
       onDragCancel={() => setActiveId(null)}
       accessibility={{
         announcements,
-        screenReaderInstructions: {
-          draggable:
-            'To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel.',
-        },
+        screenReaderInstructions: { draggable: t.columnDragInstructions },
         ...(container ? { container } : {}),
       }}
     >
