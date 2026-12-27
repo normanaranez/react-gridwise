@@ -4,11 +4,9 @@
 
 <InstallTabs />
 
-GridWise is published as `@gridwise/react`. Up to 1.3.0 it was `@normanaranez/react-gridwise`: see [moving to @gridwise/react](/versioning#moving-to-gridwisereact).
+React 18 or newer is required (the grid is tested with React 19). `@tanstack/react-query` is an optional peer dependency, needed only for the React Query adapter.
 
 <OtherFrameworks />
-
-React 18 or newer is required (the grid is tested with React 19). `@tanstack/react-query` is an optional peer dependency, needed only for the React Query adapter.
 
 ## Import the styles
 
@@ -51,9 +49,11 @@ The grid is 480px tall and as wide as its container. Set either with `height` an
 
 Replace `data` with `fetchPage` to load pages as the user scrolls. See [Infinite Scroll](/features/infinite-scroll).
 
-## Next.js and SSR
+## Server-side rendering
 
-Every component is marked `'use client'`. The grid renders a skeleton on the server and measures itself after hydration. Storage adapters do nothing on the server.
+The grid renders a skeleton on the server and measures itself after hydration. With `fetchPage`, nothing is fetched on the server: the first page loads in the browser. Storage adapters do nothing on the server.
+
+In Next.js, render the grid from a client component. Every component of the package is marked `'use client'`.
 
 ```tsx
 // app/people/page.tsx (a Server Component)
