@@ -1,31 +1,21 @@
 'use client';
+import { useGridUi } from '../../../components/GridContext';
 import { useLocale } from '../../i18n/LocaleProvider';
-import type { DateFilterOp, DateFilterValue } from '@gridwise/core';
+import { dateFilterOps, dateFilterTexts, dateOpNeedsValue, datePresets, type DateFilterOp, type DateFilterValue } from '@gridwise/core';
 import { Field, inputClass, type FilterEditorProps } from './shared';
-
-const PRESETS: DateFilterOp[] = ['today', 'last7Days', 'thisMonth'];
 
 /** `presets={false}` leaves out the preset buttons; the menu still has them. */
 export function DateFilter({ value, onChange, label, presets = true }: FilterEditorProps<DateFilterValue> & { presets?: boolean }) {
   const t = useLocale();
   const op = value?.op ?? 'on';
-  const ops: [DateFilterOp, string][] = [
-    ['on', t.filterOn],
-    ['before', t.filterBefore],
-    ['after', t.filterAfter],
-    ['between', t.filterBetween],
-    ['today', t.filterToday],
-    ['last7Days', t.filterLast7Days],
-    ['thisMonth', t.filterThisMonth],
-    ['blank', t.filterBlank],
-    ['notBlank', t.filterNotBlank],
-  ];
+  const texts = dateFilterTexts(t);
+  const offered = datePresets(useGridUi().props.dateFilterPresets);
   const set = (patch: Partial<DateFilterValue>) => onChange({ kind: 'date', op, ...value, ...patch });
   return (
     <div className="flex flex-col gap-2">
-      {presets ? (
+      {presets && offered.length ? (
         <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
-          {PRESETS.map((p) => (
+          {offered.map((p) => (
             <button
               key={p}
               type="button"
@@ -33,7 +23,7 @@ export function DateFilter({ value, onChange, label, presets = true }: FilterEdi
               onClick={() => onChange({ kind: 'date', op: p })}
               className={`rounded-dg border px-2 py-0.5 text-xs ${op === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border'}`}
             >
-              {ops.find(([o]) => o === p)?.[1]}
+              {texts[p]}
             </button>
           ))}
         </div>
@@ -45,14 +35,14 @@ export function DateFilter({ value, onChange, label, presets = true }: FilterEdi
           aria-label={`${label} ${t.filterOperator}`}
           onChange={(e) => set({ op: e.target.value as DateFilterOp })}
         >
-          {ops.map(([o, l]) => (
+          {dateFilterOps(offered, op).map((o) => (
             <option key={o} value={o}>
-              {l}
+              {texts[o]}
             </option>
           ))}
         </select>
       </Field>
-      {!PRESETS.includes(op) && op !== 'blank' && op !== 'notBlank' ? (
+      {dateOpNeedsValue(op) ? (
         <Field label={t.filterValue}>
           <input
             type="date"

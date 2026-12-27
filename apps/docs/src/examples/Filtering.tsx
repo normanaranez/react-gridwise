@@ -8,6 +8,7 @@ const data = people(2000);
 // Text, number, date and set filters are picked from `meta.filterType`
 // or `meta.dataType`. Floating filters add a quick-filter row under the headers,
 // and `filterConditions={2}` lets a column filter by two conditions.
+// `dateFilterPresets` chooses the date presets.
 export default function Filtering() {
   return (
     <DataGrid
@@ -19,6 +20,7 @@ export default function Filtering() {
       height={460}
       floatingFilters
       filterConditions={2}
+      dateFilterPresets={['today', 'last30Days', 'lastMonth', 'thisYear', 'lastYear']}
       initialConfig={{ columnFilters: [{ id: 'age', value: { kind: 'number', op: 'greaterThanOrEqual', value: 40 } }] }}
     />
   );
