@@ -21,6 +21,18 @@ function renderHeadless() {
 }
 const nameOf = (grid: DataGridInstance<Item>) => grid.rows[0]!.getValue('name');
 
+describe('headless filters', () => {
+  test('a filter set by an action or through the table keeps only its finished conditions', () => {
+    const grid = renderHeadless();
+    act(() => grid().actions.setColumnFilter('name', { kind: 'text', op: 'contains', value: '', join: 'or', more: [{ op: 'equals', value: 'Ada' }] }));
+    expect(grid().config.columnFilters).toEqual([{ id: 'name', value: { kind: 'text', op: 'equals', value: 'Ada' } }]);
+    act(() => grid().table.getColumn('name')!.setFilterValue({ kind: 'text', op: 'contains', value: 'A', more: [{ op: 'equals' }] }));
+    expect(grid().config.columnFilters).toEqual([{ id: 'name', value: { kind: 'text', op: 'contains', value: 'A' } }]);
+    act(() => grid().actions.setColumnFilter('name', { kind: 'text', op: 'contains', value: '' }));
+    expect(grid().config.columnFilters).toEqual([]);
+  });
+});
+
 describe('headless history', () => {
   test('history undoes and redoes edits and layout changes on one timeline', () => {
     const grid = renderHeadless();

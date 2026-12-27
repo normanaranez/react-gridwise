@@ -61,10 +61,14 @@ export function Popover({
     };
     place();
     const raf = requestAnimationFrame(place);
+    // The content can grow while it is open (a second filter condition).
+    const resize = new ResizeObserver(place);
+    if (ref.current) resize.observe(ref.current);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
     return () => {
       cancelAnimationFrame(raf);
+      resize.disconnect();
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };

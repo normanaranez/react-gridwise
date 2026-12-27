@@ -5,7 +5,8 @@ import { Field, inputClass, type FilterEditorProps } from './shared';
 
 const PRESETS: DateFilterOp[] = ['today', 'last7Days', 'thisMonth'];
 
-export function DateFilter({ value, onChange, label }: FilterEditorProps<DateFilterValue>) {
+/** `presets={false}` leaves out the preset buttons; the menu still has them. */
+export function DateFilter({ value, onChange, label, presets = true }: FilterEditorProps<DateFilterValue> & { presets?: boolean }) {
   const t = useLocale();
   const op = value?.op ?? 'on';
   const ops: [DateFilterOp, string][] = [
@@ -22,19 +23,21 @@ export function DateFilter({ value, onChange, label }: FilterEditorProps<DateFil
   const set = (patch: Partial<DateFilterValue>) => onChange({ kind: 'date', op, ...value, ...patch });
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
-        {PRESETS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            aria-pressed={op === p}
-            onClick={() => onChange({ kind: 'date', op: p })}
-            className={`rounded-dg border px-2 py-0.5 text-xs ${op === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border'}`}
-          >
-            {ops.find(([o]) => o === p)?.[1]}
-          </button>
-        ))}
-      </div>
+      {presets ? (
+        <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
+          {PRESETS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={op === p}
+              onClick={() => onChange({ kind: 'date', op: p })}
+              className={`rounded-dg border px-2 py-0.5 text-xs ${op === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border'}`}
+            >
+              {ops.find(([o]) => o === p)?.[1]}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <Field label={t.filterOperator}>
         <select
           className={inputClass}
