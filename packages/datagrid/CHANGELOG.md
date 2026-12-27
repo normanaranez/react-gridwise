@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.12.0
+
+### Minor Changes
+
+- [#85](https://github.com/normanaranez/react-gridwise/pull/85) [`efe2dce`](https://github.com/normanaranez/react-gridwise/commit/efe2dce9cd1649e937893aefe39e5f7c0d57b1b8) Thanks [@normanaranez](https://github.com/normanaranez)! - `showSelectionSummary` shows the average, count, minimum, maximum and sum of the selected cells below the grid, as in Excel. It is off by default.
+
 ## 4.11.0
 
 ### Minor Changes
