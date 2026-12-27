@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
-import { BMC_URL, GITHUB_URL, SPONSOR_URL } from '../../brand/links';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, SPONSOR_URL } from '../../brand/links';
 import { GithubIcon } from '../RepoLinks';
-import { CoffeeIcon, HeartIcon } from '../site/Icons';
+import { CoffeeIcon, HeartIcon, MailIcon } from '../site/Icons';
 import { Reveal } from './Reveal';
 
 const BASE = import.meta.env.BASE_URL;
@@ -54,6 +54,13 @@ export function Community() {
                 <img src={`${BASE}brand/bmc-qr.png`} alt="" width={112} height={112} loading="lazy" className="size-28" />
               </a>
             </div>
+          </div>
+          <div className="relative mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-8">
+            <div>
+              <p className="font-bold text-heading">Need priority support or a custom feature?</p>
+              <p className="mt-1 text-sm break-words text-fg-muted">Tell me what you need and by when.</p>
+            </div>
+            <a href={CONTACT_URL} className="ov-btn ov-btn-secondary"><MailIcon /> Contact me</a>
           </div>
         </Reveal>
       </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { BMC_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../../brand/links';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../../brand/links';
 import { BrandLogo } from './BrandLogo';
 import { CoffeeIcon, HeartIcon } from './Icons';
 import { GithubIcon, NpmIcon } from '../RepoLinks';
@@ -28,6 +28,7 @@ const COLUMNS: { title: string; links: { label: string; to?: string; href?: stri
   {
     title: 'Support',
     links: [
+      { label: 'Priority support', href: CONTACT_URL },
       { label: 'Sponsor on GitHub', href: SPONSOR_URL },
       { label: 'Buy me a coffee', href: BMC_URL },
       { label: 'npm package', href: NPM_URL },
@@ -75,7 +76,7 @@ export function SiteFooter() {
                       {l.label}
                     </Link>
                   ) : (
-                    <a href={l.href} target="_blank" rel="noreferrer" className={linkClass}>
+                    <a href={l.href} target={l.href?.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer" className={linkClass}>
                       {l.label}
                     </a>
                   )}
