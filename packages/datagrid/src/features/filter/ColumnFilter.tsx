@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { RowData } from '@tanstack/react-table';
 import type { FilterType, GridColumn, GridColumnMeta } from '../../types';
 import { useGridUi } from '../../components/GridContext';
@@ -10,6 +10,7 @@ import { SetFilter } from './filters/SetFilter';
 import { TextFilter } from './filters/TextFilter';
 import {
   isColumnFilterValue,
+  isFilterEmpty,
   stableStringify,
   type ColumnFilterValue,
   type DateFilterValue,
@@ -25,8 +26,15 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
   return 'text';
 }
 
-/** The filter editor for one column, chosen by `meta.filterType`. */
-export function ColumnFilter<TData extends RowData>({ column }: { column: GridColumn<TData> }) {
+/** What the grid stores for a filter, as a key; the same for no filter and an unfinished one. */
+const filterKey = (v: ColumnFilterValue | undefined) => (isFilterEmpty(v) ? '' : stableStringify(v));
+
+/**
+ * The filter editor for one column, chosen by `meta.filterType`. The grid stores only finished filters, so the editor
+ * keeps what the user entered (a condition without its value) as a draft. `active: false` (a collapsed sidebar
+ * section) drops the draft.
+ */
+export function ColumnFilter<TData extends RowData>({ column, active = true }: { column: GridColumn<TData>; active?: boolean }) {
   const { grid, getFilterOptions } = useGridUi<TData>();
   const t = useLocale();
   const meta = column.columnDef.meta;
@@ -38,6 +46,23 @@ export function ColumnFilter<TData extends RowData>({ column }: { column: GridCo
     (v: ColumnFilterValue | undefined) => grid.actions.setColumnFilter(column.id, v),
     [grid.actions, column.id],
   );
+
+  const key = filterKey(value);
+  const [seenKey, setSeenKey] = useState(key);
+  const [draft, setDraft] = useState<{ value: ColumnFilterValue | undefined; sent: string } | null>(null);
+  // Compared when the filter changes, not on every render: an app may apply its `config` prop later.
+  if (seenKey !== key) {
+    setSeenKey(key);
+    if (draft && draft.sent !== key) setDraft(null);
+  }
+  if (!active && draft) setDraft(null);
+  const shown = draft ? draft.value : value;
+  const onEdit = (v: ColumnFilterValue | undefined) => {
+    const sent = filterKey(v);
+    // Compared with what was sent last: the app may not have applied it yet.
+    if (sent !== (draft ? draft.sent : key)) onChange(v);
+    setDraft({ value: v, sent });
+  };
 
   // The other columns' filters and the search, as a key: an editor that stays open (the sidebar's Filters tab) asks
   // for options again when they change, even if the row count doesn't.
@@ -59,11 +84,11 @@ export function ColumnFilter<TData extends RowData>({ column }: { column: GridCo
   return (
     <div className="flex w-64 flex-col gap-2 p-2">
       {type === 'text' ? (
-        <TextFilter value={value?.kind === 'text' ? (value as TextFilterValue) : undefined} onChange={onChange} label={label} />
+        <TextFilter value={shown?.kind === 'text' ? (shown as TextFilterValue) : undefined} onChange={onEdit} label={label} />
       ) : type === 'number' ? (
-        <NumberFilter value={value?.kind === 'number' ? (value as NumberFilterValue) : undefined} onChange={onChange} label={label} />
+        <NumberFilter value={shown?.kind === 'number' ? (shown as NumberFilterValue) : undefined} onChange={onEdit} label={label} />
       ) : type === 'date' ? (
-        <DateFilter value={value?.kind === 'date' ? (value as DateFilterValue) : undefined} onChange={onChange} label={label} />
+        <DateFilter value={shown?.kind === 'date' ? (shown as DateFilterValue) : undefined} onChange={onEdit} label={label} />
       ) : (
         <SetFilter
           value={value?.kind === 'set' ? (value as SetFilterValue) : undefined}
@@ -77,7 +102,10 @@ export function ColumnFilter<TData extends RowData>({ column }: { column: GridCo
           type="button"
           className="rounded-dg px-2 py-1 text-xs text-dg-accent hover:bg-dg-hover disabled:opacity-40"
           disabled={!value}
-          onClick={() => onChange(undefined)}
+          onClick={() => {
+            setDraft(null);
+            onChange(undefined);
+          }}
         >
           {t.clearFilter}
         </button>
