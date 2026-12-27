@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.14.0
+
+### Minor Changes
+
+- [#92](https://github.com/normanaranez/react-gridwise/pull/92) [`3471b7b`](https://github.com/normanaranez/react-gridwise/commit/3471b7b54be20d68c8baae724c7420bb22cd37ca) Thanks [@normanaranez](https://github.com/normanaranez)! - `dateFilterPresets` chooses which presets date filters offer. Six are new: `yesterday`, `last30Days`, `lastMonth`, `thisQuarter`, `thisYear` and `lastYear`. Without it, users see the same three as before. On a server grid, offer only the presets the server knows. Also, chips and the floating filter row no longer show an old date after a preset was picked from the menu, and a date typed in the floating row now replaces a preset.
+
 ## 4.13.1
 
 ### Patch Changes
