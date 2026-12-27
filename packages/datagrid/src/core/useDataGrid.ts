@@ -92,6 +92,7 @@ export type DataGridUiProps =
   | 'groupPanelSize'
   | 'groupPanelHeight'
   | 'showFooterTotals'
+  | 'showSelectionSummary'
   | 'floatingFilters'
   | 'checkboxSelection'
   | 'copyHeaders'
