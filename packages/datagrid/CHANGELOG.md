@@ -1,5 +1,13 @@
 # @normanaranez/react-gridwise
 
+## 4.11.0
+
+### Minor Changes
+
+- [#83](https://github.com/normanaranez/react-gridwise/pull/83) [`deec640`](https://github.com/normanaranez/react-gridwise/commit/deec64013079d0bbb9ab2ea2bbe0e45451e1ba25) Thanks [@normanaranez](https://github.com/normanaranez)! - Ready-made languages: import `de`, `fr`, `es`, `ja` or `ar` and pass it as `locale`. The screen-reader texts for dragging columns, which were always English, are now locale strings too.
+  
+  The pin menu in the columns sidebar has a maximum width, so long texts no longer squeeze out the column names.
+
 ## 4.10.0
 
 ### Minor Changes
