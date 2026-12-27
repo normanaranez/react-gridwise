@@ -67,6 +67,7 @@ import { toggleGroupRow } from './features/grouping/toggleGroup';
 import { useWarnOnce } from './core/warnOnce';
 import { ColumnDndContext, type DropRect } from './features/dnd/HeaderDndContext';
 import { FooterTotals } from './features/grouping/FooterTotals';
+import { SelectionSummary } from './features/selection/SelectionSummary';
 import { useStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { useFillHandle } from './features/fill/useFillHandle';
 import { useRowDrag } from './features/rowDrag/useRowDrag';
@@ -1148,6 +1149,7 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
                 ? locale.rowsCount(grid.pagination.rowCount ?? rows.length, undefined)
                 : footerCount(grid.tree, rows.length, data.totalCount, locale)}
             </span>
+            {props.showSelectionSummary ? <SelectionSummary /> : null}
             <span>
               {data.status === 'loadingMore' ? locale.loadingMore : null}
               {grid.selection.count ? ` ${locale.rowsSelected(grid.selection.count)}` : null}
