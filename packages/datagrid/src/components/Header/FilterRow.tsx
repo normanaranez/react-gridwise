@@ -6,7 +6,7 @@ import type { GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter';
 import { describeFilter } from '../../features/filter/FilterChips';
-import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
+import { dateOpNeedsValue, isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { IconFilter } from '../Icons';
 
@@ -14,7 +14,7 @@ function toText(v: ColumnFilterValue | undefined): string {
   if (!v) return '';
   if (v.kind === 'text') return v.value ?? '';
   if (v.kind === 'number') return v.value === undefined ? '' : String(v.value);
-  if (v.kind === 'date') return v.value ?? '';
+  if (v.kind === 'date') return (dateOpNeedsValue(v.op) && v.value) || '';
   return v.values.join(', ');
 }
 
@@ -39,7 +39,7 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
         const op = value?.kind === 'number' ? value.op : 'equals';
         grid.actions.setColumnFilter(column.id, n === undefined ? undefined : { kind: 'number', op, value: n });
       } else if (type === 'date') {
-        grid.actions.setColumnFilter(column.id, s ? { kind: 'date', op: value?.kind === 'date' ? value.op : 'on', value: s } : undefined);
+        grid.actions.setColumnFilter(column.id, s ? { kind: 'date', op: value?.kind === 'date' && dateOpNeedsValue(value.op) ? value.op : 'on', value: s } : undefined);
       } else {
         grid.actions.setColumnFilter(column.id, s ? { kind: 'text', op: value?.kind === 'text' ? value.op : 'contains', value: s } : undefined);
       }
