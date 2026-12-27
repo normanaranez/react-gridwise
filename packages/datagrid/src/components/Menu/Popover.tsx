@@ -46,6 +46,7 @@ export function Popover({
 
   useIsoLayoutEffect(() => {
     if (!open || !anchor) return;
+    let above = false;
     const place = () => {
       const r = anchor.getBoundingClientRect();
       const el = ref.current;
@@ -56,19 +57,25 @@ export function Popover({
       let left = alignEnd ? r.right - w : r.left;
       let top = r.bottom + 4;
       left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
-      if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+      // Keep the side while the popover fits there, so it doesn't jump when its content changes.
+      if (above ? r.top - h - 4 < 8 : top + h > window.innerHeight - 8) above = top + h > window.innerHeight - 8;
+      if (above) top = Math.max(8, r.top - h - 4);
       setPos({ top, left });
     };
     place();
-    const raf = requestAnimationFrame(place);
+    const raf = requestAnimationFrame(() => {
+      // Its real size is known now: choose the side again.
+      above = false;
+      place();
+    });
     // The content can grow while it is open (a second filter condition).
-    const resize = new ResizeObserver(place);
-    if (ref.current) resize.observe(ref.current);
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place);
+    if (ref.current) resize?.observe(ref.current);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, true);
     return () => {
       cancelAnimationFrame(raf);
-      resize.disconnect();
+      resize?.disconnect();
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };

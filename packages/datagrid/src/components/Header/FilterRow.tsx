@@ -28,8 +28,12 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
   const [text, setText] = useState(toText(value));
   useEffect(() => setText(toText(value)), [value]);
 
+  // An input holds one condition: typing would erase the others.
+  const several = value && value.kind !== 'set' && !!value.more?.length;
   const commit = useDebouncedCallback(
     (s: string) => {
+      // Text typed before a filter with several conditions arrived would erase them.
+      if (several) return;
       if (type === 'number') {
         const n = s.trim() === '' ? undefined : Number(s);
         const op = value?.kind === 'number' ? value.op : 'equals';
@@ -43,8 +47,6 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
     { wait: 250 },
   );
 
-  // An input holds one condition: typing would erase the others.
-  const several = value && value.kind !== 'set' && !!value.more?.length;
   const label = `${grid.locale.filter} ${grid.getLabel(column.id)}`;
   if (isSystemColumn(column.id) || !column.getCanFilter()) {
     return <div role="gridcell" className="h-full shrink-0 border-e border-b border-dg-border bg-dg-header" style={{ width: column.getSize() }} />;

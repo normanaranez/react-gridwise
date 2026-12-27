@@ -48,7 +48,8 @@ for (const file of files) {
     if (!ts.isInterfaceDeclaration(node) || !node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return;
     const symbol = checker.getSymbolAtLocation(node.name);
     const description = symbol ? ts.displayPartsToString(symbol.getDocumentationComment(checker)) : '';
-    const members: Member[] = [];
+    // An interface also lists what it inherits (a number filter is a number condition with a kind).
+    const members: Member[] = (node.heritageClauses ?? []).flatMap((c) => c.types.flatMap((t) => out[t.expression.getText(sf)]?.members ?? []));
     for (const m of node.members) {
       if (!ts.isPropertySignature(m) && !ts.isMethodSignature(m)) continue;
       const name = m.name.getText(sf).replace(/^'|'$/g, '');
