@@ -1,5 +1,15 @@
 # @normanaranez/react-gridwise
 
+## 4.13.0
+
+### Minor Changes
+
+- [#88](https://github.com/normanaranez/react-gridwise/pull/88) [`007a9e8`](https://github.com/normanaranez/react-gridwise/commit/007a9e85852006eb04d0a526a73c205d48459c6a) Thanks [@normanaranez](https://github.com/normanaranez)! - `filterConditions={2}` lets users filter a text, number or date column by two conditions joined by "and" or "or", such as "greater than 30 and less than 50". Off by default. Filters keep the extra conditions in `join` and `more`; a server has to handle them before you turn this on for a server grid. The filter popup also stays inside the window when its content grows.
+
+### Patch Changes
+
+- [#87](https://github.com/normanaranez/react-gridwise/pull/87) [`0345aba`](https://github.com/normanaranez/react-gridwise/commit/0345abae3bd69b16ef0fe7cfbf83412d3c3b4c04) Thanks [@normanaranez](https://github.com/normanaranez)! - Filter editors keep a condition chosen before its value. "Greater than" used to jump back to "Equals" until a value was typed. Sections in the sidebar's Filters tab also stay open when you empty their value; they open when a filter arrives, and after that only you close them.
+
 ## 4.12.0
 
 ### Minor Changes
