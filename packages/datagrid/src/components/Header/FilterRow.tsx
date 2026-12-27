@@ -5,6 +5,7 @@ import type { RowData } from '@tanstack/react-table';
 import type { GridColumn } from '../../types';
 import { useGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter';
+import { describeFilter } from '../../features/filter/FilterChips';
 import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { IconFilter } from '../Icons';
@@ -27,8 +28,12 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
   const [text, setText] = useState(toText(value));
   useEffect(() => setText(toText(value)), [value]);
 
+  // An input holds one condition: typing would erase the others.
+  const several = value && value.kind !== 'set' && !!value.more?.length;
   const commit = useDebouncedCallback(
     (s: string) => {
+      // Text typed before a filter with several conditions arrived would erase them.
+      if (several) return;
       if (type === 'number') {
         const n = s.trim() === '' ? undefined : Number(s);
         const op = value?.kind === 'number' ? value.op : 'equals';
@@ -52,7 +57,7 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
       className={`flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header px-1 ${ui.classNames.filterCell ?? ''}`}
       style={{ width: column.getSize() }}
     >
-      {type === 'set' ? (
+      {type === 'set' || several ? (
         <button
           type="button"
           className="flex h-6 w-full items-center gap-1 truncate rounded-dg border border-dg-input-border bg-dg-input px-1.5 text-start text-dg-muted"
@@ -60,7 +65,7 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
           onClick={() => ui.setFilterOpenFor(column.id)}
         >
           <IconFilter />
-          <span className="truncate">{toText(value)}</span>
+          <span className="truncate">{several ? describeFilter(value, grid.locale) : toText(value)}</span>
         </button>
       ) : (
         <input

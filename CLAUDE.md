@@ -23,14 +23,27 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 Naming: the product is **GridWise** (docs header, page titles, prose); the npm package is `@gridwise/react`; the React component stays `<DataGrid>` (public API).
 
-Default branch: `master` (not `main`). Releases come from Changesets via `.github/workflows/release.yml`.
+Default branch: `master`; work happens on `develop`. Releases come from Changesets via `.github/workflows/release.yml`, on `master` only (see [Branches and releases](#branches-and-releases)).
+
+## Branches and releases
+
+Features and fixes collect on `develop`. `master` is what is released: every push to it can publish to npm, and deploys the docs site (user, 2026-12-27).
+
+- **Branch from `develop`** for every feature and fix, and open the PR into `develop`.
+- **Never open a PR into `master`, or merge or push to `master`, unless the user explicitly says "release" in their current message.** "Done", "merge it" and "looks good" do not mean release.
+- **When the user says "release"**, open one PR from `develop` into `master`:
+  1. On an up-to-date `develop` with green CI, run `GITHUB_TOKEN=$(gh auth token) pnpm version-packages` and commit the result as `chore: version packages`. It uses up the changesets, so that merging the PR publishes at once. Merged with changesets still pending, `release.yml` would only prepare another PR into `master`.
+  2. The PR lists all unreleased changes and the expected next version.
+  3. Don't merge it: the user does, **with a merge commit, not a squash**, so that the individual commits are kept.
+  4. Until it is merged, merge nothing else into `develop`. If something must go in, run step 1 again and update the PR.
+- **After the release**, check that npm has the new version and the docs are deployed, then merge `master` back into `develop` and push, so that they stay in sync.
 
 ## Rules (always)
 
 1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` in `features/persistence/config.ts` of `@gridwise/core` and adds a `SCHEMA.migrations` entry; `CONFIG_VERSION`/`configVersion` belong to the app), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes. Widening a type so valid code compiles (for example `BivariantFn`) is still worth a mention.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
-4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`) from `develop`, never directly on `master`.
 5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it.
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change (see [Self-learning](#self-learning)).
@@ -163,6 +176,8 @@ This file is the project's memory. Keep it true:
 - 2026-12-26: TanStack Pacer cancels pending calls on unmount. For a write that must not be lost, pass `onUnmount: (d) => d.flush()`.
 - 2026-12-26: Column renaming took the full bundle to 128.4 kB, so its limit went from 128 to 130 kB (the measured size, rounded up, plus 1 kB). Raise a limit only that way.
 - 2026-12-27: The selection summary took the full bundle to 130.09 kB, so its limit went from 130 to 132 kB by the same rule.
+- 2026-12-27: The grid drops unfinished filters (`isFilterEmpty`), so an editor that shows only `config.columnFilters` loses a condition chosen before its value. `ColumnFilter` keeps a draft, and sends the grid a filter only when it differs from the current one. A `<details open={derived}>` closes itself in the middle of an edit: keep the open state in the component and let the data only open it.
+- 2026-12-27: A popover whose content grows while it is open has to be placed again (`ResizeObserver` in `Popover.tsx`), or it runs off the bottom of the window. A column's own `filterFn` gets the raw filter value and knows nothing about `join` and `more`: check `columnDef.filterFn !== 'grid'` together with `table.options.manualFiltering`.
 - 2026-12-26: A closing menu gives focus back to its button in an effect cleanup. Something that opens from a menu item must take focus in an effect, not with `autoFocus`, or it is blurred at once.
 - Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
 - Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
