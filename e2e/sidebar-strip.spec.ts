@@ -57,7 +57,11 @@ test('a filter section keeps its condition while its value is empty, and closes 
   const condition = details.locator('select');
   const value = details.locator('input[type="number"]').first();
 
+  // The section reports that it opened in a `toggle` event a moment after the click; the grid counts it as closed (and
+  // drops what is entered) until then. No person is that fast, but this test is.
+  const opened = details.evaluate((el) => new Promise<void>((resolve) => el.addEventListener('toggle', () => resolve(), { once: true })));
   await summary.click();
+  await opened;
   await condition.selectOption('greaterThan');
   await value.pressSequentially('5');
   await expect(details.getByLabel('Active filters')).toBeVisible();

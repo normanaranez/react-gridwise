@@ -14,6 +14,13 @@ export const CoffeeIcon = () => (
   </svg>
 );
 
+export const MailIcon = () => (
+  <svg viewBox="0 0 16 16" {...base} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" />
+    <path d="m2 4.5 6 4.5 6-4.5" />
+  </svg>
+);
+
 export const SunIcon = () => (
   <svg viewBox="0 0 16 16" {...base} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
     <circle cx="8" cy="8" r="3" />
