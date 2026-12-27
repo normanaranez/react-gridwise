@@ -55,7 +55,7 @@ Run from the repo root unless noted.
 | `pnpm lint` | oxlint. Two `only-export-components` warnings in `apps/docs/src/components` already exist; add no new ones |
 | `pnpm test` | All workspace tests |
 | `pnpm build` | Library, then docs (docs `build` regenerates `apps/docs/src/generated/api.json` from `types.ts`, so commit it) |
-| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 132 kB, headless 48 kB, styles 4.5 kB) |
+| `pnpm --filter @gridwise/react size` | Bundle budgets in `packages/datagrid/.size-limit.json` (all features 134 kB, headless 48 kB, styles 4.5 kB) |
 | `pnpm test:e2e:docker` [spec…] | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
@@ -168,6 +168,9 @@ This file is the project's memory. Keep it true:
 - 2026-12-26: TanStack Pacer cancels pending calls on unmount. For a write that must not be lost, pass `onUnmount: (d) => d.flush()`.
 - 2026-12-26: Column renaming took the full bundle to 128.4 kB, so its limit went from 128 to 130 kB (the measured size, rounded up, plus 1 kB). Raise a limit only that way.
 - 2026-12-27: The selection summary took the full bundle to 130.09 kB, so its limit went from 130 to 132 kB by the same rule.
+- 2026-12-27: Export options took the full bundle to 132.08 kB, so its limit went from 132 to 134 kB by the same rule.
+- 2026-12-27: After "select all" across pages, `excludedIds` holds only loaded rows: unticking a group excludes the ones loaded so far. Anything that fetches the selected rows must not do it for server groups or trees.
+- 2026-12-27: vitest 5 keeps transformed modules in `node_modules/.vitest-cache`. After `use-local-core.mjs` links a second build of core they can still point at the first one, and two copies of core load (identity checks, warnings and `SCHEMA` fail). Run the tests with `--fsModuleCache=false` then.
 - 2026-12-27: The grid drops unfinished filters (`isFilterEmpty`), so an editor that shows only `config.columnFilters` loses a condition chosen before its value. `ColumnFilter` keeps a draft, and sends the grid a filter only when it differs from the current one. A `<details open={derived}>` closes itself in the middle of an edit: keep the open state in the component and let the data only open it.
 - 2026-12-27: A popover whose content grows while it is open has to be placed again (`ResizeObserver` in `Popover.tsx`), or it runs off the bottom of the window. A column's own `filterFn` gets the raw filter value and knows nothing about `join` and `more`: check `columnDef.filterFn !== 'grid'` together with `table.options.manualFiltering`.
 - 2026-12-26: A closing menu gives focus back to its button in an effect cleanup. Something that opens from a menu item must take focus in an effect, not with `autoFocus`, or it is blurred at once.

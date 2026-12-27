@@ -9,20 +9,23 @@ const button = 'rounded-md border border-zinc-300 px-3 py-1.5 text-sm hover:bg-z
 
 // Exports use the current column order, visibility, sorting and filters.
 // Grouped headers become merged cells in Excel. Use the toolbar's Export menu
-// or call `exportData` on the ref.
+// or call `exportData` on the ref. `exportDefaults` names the file and the sheet for both.
 export default function Export() {
   const grid = useRef<DataGridRef<Person>>(null);
   return (
     <div>
       <div className="mb-2 flex gap-2">
-        <button type="button" className={button} onClick={() => void grid.current?.exportData({ format: 'csv', fileName: 'people' })}>
+        <button type="button" className={button} onClick={() => void grid.current?.exportData({ format: 'csv' })}>
           Download CSV
         </button>
-        <button type="button" className={button} onClick={() => void grid.current?.exportData({ format: 'xlsx', fileName: 'people' })}>
+        <button type="button" className={button} onClick={() => void grid.current?.exportData({ format: 'xlsx' })}>
           Download Excel
         </button>
+        <button type="button" className={button} onClick={() => void grid.current?.exportData({ format: 'csv', columns: ['lastName', 'salary'], csvDelimiter: ';', csvDecimal: ',' })}>
+          Download names and salaries
+        </button>
       </div>
-      <DataGrid ref={grid} columns={groupedPersonColumns} data={data} getRowId={(r) => r.id} height={400} selectionMode="multiple" toolbarControls={allToolbarControls} sidebar={allSidebarTabs} />
+      <DataGrid ref={grid} columns={groupedPersonColumns} data={data} getRowId={(r) => r.id} height={400} selectionMode="multiple" toolbarControls={allToolbarControls} sidebar={allSidebarTabs} exportDefaults={{ fileName: 'people', sheetName: 'People' }} />
     </div>
   );
 }

@@ -9,11 +9,22 @@ export function ExportMenu({ anchor, open, onClose }: { anchor: HTMLElement | nu
   const ui = useGridUi();
   const { grid } = ui;
   const t = grid.locale;
-  const [format, setFormat] = useState<ExportFormat>('csv');
+  const defaults = ui.props.exportDefaults;
+  const [pickedFormat, setFormat] = useState<ExportFormat>();
+  const format = pickedFormat ?? defaults?.format ?? 'csv';
   const sel = grid.selection.state;
   const hasSelection = sel.mode === 'all' || sel.selectedIds.length > 0;
   const canAll = !grid.data.isServer || !!grid.options.fetchAllForExport;
-  const [scope, setScope] = useState<ExportScope>(grid.data.isServer ? 'loaded' : 'all');
+  const scopes = (
+    [
+      ['selected', t.exportScopeSelected, hasSelection],
+      ['loaded', t.exportScopeLoaded, grid.data.isServer],
+      ['all', t.exportScopeAll, canAll],
+    ] as const
+  ).filter(([, , show]) => show);
+  const [pickedScope, setScope] = useState<ExportScope>();
+  // What the user picked, else `exportDefaults`, else the usual rows, as long as the menu offers it.
+  const scope = [pickedScope, defaults?.scope].find((s) => scopes.some(([id]) => id === s)) ?? (grid.data.isServer ? 'loaded' : 'all');
   const progress = ui.exportProgress;
 
   return (
@@ -30,20 +41,12 @@ export function ExportMenu({ anchor, open, onClose }: { anchor: HTMLElement | nu
         </fieldset>
         <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 text-xs text-dg-muted">{t.exportScope}</legend>
-          {(
-            [
-              ['selected', t.exportScopeSelected, hasSelection],
-              ['loaded', t.exportScopeLoaded, grid.data.isServer],
-              ['all', t.exportScopeAll, canAll],
-            ] as const
-          )
-            .filter(([, , show]) => show)
-            .map(([s, label]) => (
-              <label key={s} className="flex items-center gap-2">
-                <input type="radio" name="dg-export-scope" checked={scope === s} onChange={() => setScope(s)} />
-                {label}
-              </label>
-            ))}
+          {scopes.map(([s, label]) => (
+            <label key={s} className="flex items-center gap-2">
+              <input type="radio" name="dg-export-scope" checked={scope === s} onChange={() => setScope(s)} />
+              {label}
+            </label>
+          ))}
         </fieldset>
         {progress ? (
           <div className="flex flex-col gap-1" role="status" aria-live="polite">
