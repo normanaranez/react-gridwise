@@ -176,6 +176,7 @@ This file is the project's memory. Keep it true:
 - 2026-12-26: TanStack Pacer cancels pending calls on unmount. For a write that must not be lost, pass `onUnmount: (d) => d.flush()`.
 - 2026-12-26: Column renaming took the full bundle to 128.4 kB, so its limit went from 128 to 130 kB (the measured size, rounded up, plus 1 kB). Raise a limit only that way.
 - 2026-12-27: The selection summary took the full bundle to 130.09 kB, so its limit went from 130 to 132 kB by the same rule.
+- 2026-12-27: The grid drops unfinished filters (`isFilterEmpty`), so an editor that shows only `config.columnFilters` loses a condition chosen before its value. `ColumnFilter` keeps a draft, and sends the grid a filter only when it differs from the current one. A `<details open={derived}>` closes itself in the middle of an edit: keep the open state in the component and let the data only open it.
 - 2026-12-26: A closing menu gives focus back to its button in an effect cleanup. Something that opens from a menu item must take focus in an effect, not with `autoFocus`, or it is blurred at once.
 - Earlier: CI e2e runs in `mcr.microsoft.com/playwright:v1.65.2-noble`; the image has no corepack, so the script installs pnpm with `npm i -g --prefix /tmp/pnpm`. Re-record visual baselines only inside that image.
 - Earlier: changesets/action v2 renamed its inputs; npm publish from CI needs a token that can bypass 2FA; GitHub Pages must use "GitHub Actions" as its source (the Jekyll build fails).
