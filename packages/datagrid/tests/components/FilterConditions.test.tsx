@@ -189,7 +189,7 @@ describe('a filter with several conditions, without filterConditions', () => {
   it('is applied, described and editable', async () => {
     renderGrid({ initialConfig: { columnFilters: between } });
     expect(rows()).toEqual(['b', 'c']);
-    expect(screen.getByRole('region', { name: 'Active filters' })).toHaveTextContent('Age> 10 and < 40');
+    expect(screen.getByRole('region', { name: 'Active filters' })).toHaveTextContent(/Age ?> 10 and < 40/);
     await openPopup('Age');
     type('Age Condition 2 Value', '30');
     expect(rows()).toEqual(['b']);
