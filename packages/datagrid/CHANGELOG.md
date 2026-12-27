@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.13.1
+
+### Patch Changes
+
+- [#90](https://github.com/normanaranez/react-gridwise/pull/90) [`2975dca`](https://github.com/normanaranez/react-gridwise/commit/2975dca4c4e89eb7c2e3cc69a750a09f483bd8c4) Thanks [@normanaranez](https://github.com/normanaranez)! - Chips for a filter with two conditions read correctly in Spanish ("u Hoy") and Arabic ("and" written together with the next word).
+
 ## 4.13.0
 
 ### Minor Changes
