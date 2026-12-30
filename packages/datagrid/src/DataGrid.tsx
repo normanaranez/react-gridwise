@@ -150,15 +150,17 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
     return cols;
   }, [checkboxSelection, selectionMode, props.renderDetail, props.treeData, props.rowDrag]);
 
-  const grid = useDataGrid<TData>({ ...props, selectionMode, systemColumns });
+  const themeCtx = useThemeContext();
+  // The provider's density is what a grid starts with; its own `initialConfig`, a saved layout and the user come first.
+  const initialConfig = themeCtx.density ? { density: themeCtx.density, ...props.initialConfig } : props.initialConfig;
+  const grid = useDataGrid<TData>({ ...props, ...(initialConfig ? { initialConfig } : {}), selectionMode, systemColumns });
   const { table, config, rows, data, locale } = grid;
 
   /* -------------------------------- theme -------------------------------- */
 
-  const themeCtx = useThemeContext();
   const theme = useMemo(() => resolveTheme(props.theme ?? themeCtx.theme, defaultTheme), [props.theme, themeCtx.theme]);
   const colorMode = props.colorMode ?? themeCtx.colorMode ?? 'light';
-  const density = config.density ?? themeCtx.density ?? 'standard';
+  const { density } = config;
   const cssVars = useMemo(() => themeToCssVars(theme, colorMode, density), [theme, colorMode, density]);
   const rowHeight = props.rowHeight ?? theme.density[density].rowHeight;
   const headerHeight = theme.density[density].headerHeight;
@@ -859,6 +861,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
       ...(editing.hasEditableColumns && props.fillHandle ? { fillDown } : {}),
       selectAll: () => table.selectAllCells(),
       toggleRowSelection: () => {
+        // Space on a column header lifts the column. The focused cell, and its row, are somewhere else.
+        if (document.activeElement?.closest('[role="columnheader"]')) return;
         const f = table.getFocusedCell();
         if (!f) return;
         // Space on an editable checkbox cell flips the value instead.

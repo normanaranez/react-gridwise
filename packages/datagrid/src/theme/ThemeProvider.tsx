@@ -6,6 +6,7 @@ import type { ThemeInput } from '@gridwise/core';
 export interface ThemeContextValue {
   theme?: ThemeInput;
   colorMode?: ColorMode;
+  /** The density grids start with. A grid's own `initialConfig`, its saved layout and the user's choice win. */
   density?: Density;
 }
 
