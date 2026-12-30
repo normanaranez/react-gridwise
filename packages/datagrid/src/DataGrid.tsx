@@ -1045,7 +1045,8 @@ function DataGridInner<TData extends RowData>(props: DataGridProps<TData>, ref: 
   const showSidebar = sidebarEnabled && !!config.sidebarOpen;
   const sidebarLeft = sidebar?.position === 'left';
   const isInitialLoading = data.status === 'loading' && rows.length === 0;
-  const dataRowCount = grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? rows.length : (data.totalCount ?? rows.length));
+  // Client rows are all here, so count the ones left by search and filters: there `totalCount` is every row.
+  const dataRowCount = grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups || !data.isServer ? rows.length : (data.totalCount ?? rows.length));
   const isEmpty = !isInitialLoading && rows.length === 0 && data.status !== 'error';
   const sel = grid.selection.state;
   const loadedSelected = rows.length > 0 && rows.every((r) => grid.selection.isSelected(r.id));

@@ -9,7 +9,12 @@ export function GlobalSearch({ wait = 250 }: { wait?: number }) {
   const { grid, searchRef } = useGridUi();
   const current = grid.config.globalFilter ?? '';
   const [text, setText] = useState(current);
+  // The last search this box applied itself. In a big grid the user can type on before
+  // the effect below runs for it, and resetting the text then would lose those letters.
+  const applied = useRef(current);
   useEffect(() => {
+    if (current === applied.current) return;
+    applied.current = current;
     latest.current = current;
     setText(current);
   }, [current]);
@@ -17,10 +22,13 @@ export function GlobalSearch({ wait = 250 }: { wait?: number }) {
   // so clearing with Escape isn't undone by a commit still waiting from typing.
   const latest = useRef(text);
   const commit = useDebouncedCallback((v: string) => {
-    if (v === latest.current) grid.actions.setGlobalFilter(v);
+    if (v !== latest.current) return;
+    applied.current = v;
+    grid.actions.setGlobalFilter(v);
   }, { wait });
   const clear = () => {
     latest.current = '';
+    applied.current = '';
     setText('');
     grid.actions.setGlobalFilter('');
   };
