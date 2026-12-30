@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.16.1
+
+### Patch Changes
+
+- [#103](https://github.com/normanaranez/react-gridwise/pull/103) [`441063c`](https://github.com/normanaranez/react-gridwise/commit/441063c8a9df4382d1637fdcc279cee9950679dd) Thanks [@normanaranez](https://github.com/normanaranez)! - The search box no longer loses a letter typed while a big grid is still applying the previous search. `aria-rowcount` now counts the rows left by a search or filter on client data, instead of all rows.
+
 ## 4.16.0
 
 ### Minor Changes
