@@ -218,9 +218,11 @@ With React Query, `useGridInfiniteQuery` from `@gridwise/react/react-query` wrap
 ```tsx
 import { useGridInfiniteQuery } from '@gridwise/react/react-query';
 
-const { dataSource } = useGridInfiniteQuery({ queryKey: ['people'], fetchPage, pageSize: 100 });
-return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={dataSource} />;
+const { dataSource, gridProps } = useGridInfiniteQuery({ queryKey: ['people'], fetchPage, pageSize: 100 });
+return <DataGrid columns={columns} getRowId={(row) => row.id} dataSource={dataSource} {...gridProps} />;
 ```
+
+`gridProps` passes the grid's sorting and filters on to the query.
 
 ### Imperative API
 

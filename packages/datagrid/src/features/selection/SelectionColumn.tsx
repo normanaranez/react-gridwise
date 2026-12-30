@@ -36,6 +36,8 @@ export function Checkbox({
       onClick={(e) => {
         e.stopPropagation();
         onChange(e);
+        // The browser has cleared the mixed mark already, and nothing renders again when the click changed no state.
+        e.currentTarget.indeterminate = !!indeterminate;
       }}
     />
   );

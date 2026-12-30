@@ -5,10 +5,10 @@ import { InstallTabs } from './InstallTabs';
 import { OtherFrameworks } from './OtherFrameworks';
 import { PropsTable } from './PropsTable';
 
-/** Element overrides for MDX pages: internal links use the router. */
+/** Element overrides for MDX pages: internal links use the router, and links to a heading stay on the page. */
 export const mdxComponents = {
   a: ({ href = '', ...props }: ComponentProps<'a'>) =>
-    href.startsWith('/') ? <Link to={href} {...props} /> : <a href={href} target="_blank" rel="noreferrer" {...props} />,
+    href.startsWith('/') ? <Link to={href} {...props} /> : href.startsWith('#') ? <a href={href} {...props} /> : <a href={href} target="_blank" rel="noreferrer" {...props} />,
   Example,
   InstallTabs,
   OtherFrameworks,
