@@ -50,7 +50,11 @@ function symbolFor(i: number): string {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export function createQuotes(count: number, seed = 7): Quote[] {
+/** Default seeds: the same seed always gives the same rows and the same updates. */
+export const ROWS_SEED = 7;
+export const FEED_SEED = 42;
+
+export function createQuotes(count: number, seed = ROWS_SEED): Quote[] {
   const r = rng(seed);
   const quotes: Quote[] = new Array(count);
   for (let i = 0; i < count; i++) {
@@ -83,38 +87,46 @@ export function createQuotes(count: number, seed = 7): Quote[] {
   return quotes;
 }
 
-const tickRng = rng(42);
+/** Applies one step of the feed: `changes` random rows get a new price. */
+export type Feed = (quotes: Quote[], changes: number, now: number) => { quotes: Quote[]; applied: number };
 
 /**
- * Applies one tick: `changes` random rows get a new price. Returns a new array
- * (so React sees the change) in which only the changed rows are new objects.
- * Each changed row updates 6 cells: price, change, change %, bid, ask, volume.
+ * Starts a feed. Each step returns a new array (so React sees the change) in which
+ * only the changed rows are new objects, and `applied`: how many rows changed. That
+ * can be fewer than `changes`, because a price can round to the same cents and a row
+ * can be picked twice. Each changed row updates 6 cells: price, change, change %,
+ * bid, ask, volume.
  */
-export function tick(quotes: Quote[], changes: number, now: number): Quote[] {
-  const next = quotes.slice();
-  const n = next.length;
-  for (let c = 0; c < changes; c++) {
-    const i = Math.floor(tickRng() * n);
-    const q = next[i]!;
-    const price = round2(Math.max(0.5, q.price * (1 + (tickRng() - 0.5) * 0.01)));
-    if (price === q.price) continue;
-    const spread = Math.max(0.01, round2(price * 0.0008));
-    const history = q.history.length >= HISTORY ? q.history.slice(1) : q.history.slice();
-    history.push(price);
-    next[i] = {
-      ...q,
-      price,
-      change: round2(price - q.open),
-      changePct: (price - q.open) / q.open,
-      bid: round2(price - spread),
-      ask: round2(price + spread),
-      volume: q.volume + Math.floor(tickRng() * 5_000),
-      history,
-      dir: price > q.price ? 1 : -1,
-      at: now,
-    };
-  }
-  return next;
+export function createFeed(seed = FEED_SEED): Feed {
+  const r = rng(seed);
+  return (quotes, changes, now) => {
+    const next = quotes.slice();
+    const n = next.length;
+    let applied = 0;
+    for (let c = 0; c < changes; c++) {
+      const i = Math.floor(r() * n);
+      const q = next[i]!;
+      const price = round2(Math.max(0.5, q.price * (1 + (r() - 0.5) * 0.01)));
+      if (price === q.price) continue;
+      const spread = Math.max(0.01, round2(price * 0.0008));
+      const history = q.history.length >= HISTORY ? q.history.slice(1) : q.history.slice();
+      history.push(price);
+      if (q === quotes[i]) applied++;
+      next[i] = {
+        ...q,
+        price,
+        change: round2(price - q.open),
+        changePct: (price - q.open) / q.open,
+        bid: round2(price - spread),
+        ask: round2(price + spread),
+        volume: q.volume + Math.floor(r() * 5_000),
+        history,
+        dir: price > q.price ? 1 : -1,
+        at: now,
+      };
+    }
+    return { quotes: next, applied };
+  };
 }
 
 export const CELLS_PER_CHANGE = 6;

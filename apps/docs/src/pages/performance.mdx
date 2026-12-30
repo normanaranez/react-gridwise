@@ -4,6 +4,19 @@ Run the benchmark below on your machine. It mounts 100,000 rows and scrolls thro
 
 <Example name="PerfBench" />
 
+## Search while the feed runs
+
+Frames per second don't tell you how soon a search shows the right rows. This check types `AAA` in the search box of a grid with mock prices and times it until the row count and the symbols on screen are correct. It takes turns: five searches with the feed paused, five with it running.
+
+<Example name="SearchCheck" title="Responsiveness under load" />
+
+- **Same work every run.** Rows and updates come from fixed seeds. How many updates fit in a sample depends on your machine, so the receipt has the number that was really applied.
+- **Time to correct** starts when the text is entered and ends at the first frame with the right rows. It includes the search box's 250 ms debounce, so compare the live time with the paused one.
+- **Each sample lasts two seconds.** A search fails when the right rows don't appear in that time, or appear and then change. Failed samples and stopped runs stay in the results.
+- **Longest frame gap** and **worst blocking** (time over 50 ms in long tasks) are the worst sample's. Long tasks need a Chromium browser; elsewhere the check says "Not supported".
+
+Keep the tab visible while it runs. Use **Copy JSON** to compare two versions on the same machine; times from different machines can't be compared.
+
 ## What makes it fast
 
 - Rows **and** columns are virtualized.
