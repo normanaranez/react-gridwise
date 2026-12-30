@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DataGrid, type GridColumnDef, type GridRow, type ThemeOverrides } from '@gridwise/react';
 import { gridwiseTheme } from '../../brand/gridTheme';
 import { useDocsSettings } from '../DocsSettings';
-import { CELLS_PER_CHANGE, createQuotes, tick, type Quote } from './market';
+import { CELLS_PER_CHANGE, createFeed, createQuotes, type Quote } from './market';
 import { allSidebarTabs, allToolbarControls } from '../../examples/toolbar';
 
 const ROW_OPTIONS = [1_000, 10_000, 100_000] as const;
@@ -155,6 +155,9 @@ export function LiveMarket() {
   const [quotes, setQuotes] = useState(() => createQuotes(10_000));
   const [stats, setStats] = useState<Stats>({ cellsPerSec: 0, fps: 0, renderMs: 0 });
   const rootRef = useRef<HTMLElement>(null);
+  // The feed works on the latest rows here, not in a state updater, which React may run twice.
+  const latest = useRef(quotes);
+  const feed = useRef(createFeed());
 
   // Measurements, kept in refs so measuring doesn't cause extra renders.
   const tickStart = useRef(0);
@@ -179,8 +182,10 @@ export function LiveMarket() {
       if (document.hidden) return;
       const now = performance.now();
       tickStart.current = now;
-      cellsThisSecond.current += changes * CELLS_PER_CHANGE;
-      setQuotes((q) => tick(q, changes, now));
+      const step = feed.current(latest.current, changes, now);
+      latest.current = step.quotes;
+      cellsThisSecond.current += step.applied * CELLS_PER_CHANGE;
+      setQuotes(step.quotes);
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [running, speed]);
@@ -225,7 +230,9 @@ export function LiveMarket() {
               <label key={n}>
                 <input type="radio" name="ov-rows" value={n} checked={rowCount === n} onChange={() => {
                     setRowCount(n);
-                    setQuotes(createQuotes(n));
+                    latest.current = createQuotes(n);
+                    feed.current = createFeed();
+                    setQuotes(latest.current);
                   }} />
                 <span>{compact.format(n)}</span>
               </label>
