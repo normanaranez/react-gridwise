@@ -1,5 +1,11 @@
 # @normanaranez/react-gridwise
 
+## 4.16.2
+
+### Patch Changes
+
+- [#105](https://github.com/normanaranez/react-gridwise/pull/105) [`6b57ab2`](https://github.com/normanaranez/react-gridwise/commit/6b57ab233701887bcf1034345fc643ab1a449045) Thanks [@normanaranez](https://github.com/normanaranez)! - The filter row under the headers no longer loses a letter typed while a big grid is still applying the previous filter.
+
 ## 4.16.1
 
 ### Patch Changes
