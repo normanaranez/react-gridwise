@@ -44,6 +44,41 @@ describe('typing in the search box', () => {
   });
 });
 
+describe('typing in the filter row', () => {
+  const box = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Filter Name' });
+  const typeFilter = (value: string) => fireEvent.change(box(), { target: { value } });
+  const renderFilters = () => render(<DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} floatingFilters />);
+
+  it('keeps a letter typed while the previous filter is being applied', async () => {
+    renderFilters();
+    // As above: the rows for "a" are in the page and React's effects haven't run.
+    const typeOn = new MutationObserver(() => {
+      if (rowIds().length !== 2) return;
+      typeOn.disconnect();
+      typeFilter('ar');
+      // The next letter goes after what the box shows once the effects have run.
+      setTimeout(() => typeFilter(`${box().value}c`), 100);
+    });
+    typeOn.observe(document.body, { childList: true, subtree: true, characterData: true });
+    typeFilter('a');
+    await waitFor(() => expect(rowIds()).toEqual(['2']), { timeout: 2000 });
+    await waitFor(() => expect(screen.getByText(/contains “/).textContent).toContain('“arc”'));
+    expect(box().value).toBe('arc');
+  });
+
+  it('is emptied when the filter is cleared elsewhere, and can filter by the same text again', async () => {
+    renderFilters();
+    typeFilter('ar');
+    await waitFor(() => expect(rowIds()).toEqual(['2']));
+    fireEvent.click(screen.getByRole('button', { name: /Clear all filters/i }));
+    await waitFor(() => expect(box().value).toBe(''));
+    expect(rowIds()).toEqual(['1', '2', '3']);
+    typeFilter('ar');
+    await waitFor(() => expect(rowIds()).toEqual(['2']));
+    expect(box().value).toBe('ar');
+  });
+});
+
 describe('aria-rowcount', () => {
   it('counts the rows left by a search, not all rows', async () => {
     render(<DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
