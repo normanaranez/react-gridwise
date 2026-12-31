@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDebouncedCallback } from '@tanstack/react-pacer';
 import type { RowData } from '@tanstack/react-table';
 import type { GridColumn } from '../../types';
@@ -26,7 +26,15 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
   const raw = grid.config.columnFilters.find((f) => f.id === column.id)?.value;
   const value = isColumnFilterValue(raw) ? raw : undefined;
   const [text, setText] = useState(toText(value));
-  useEffect(() => setText(toText(value)), [value]);
+  // The text of the last filter this input applied itself. In a big grid the user can type on
+  // before the effect below runs for it, and resetting the text then would lose those letters.
+  const applied = useRef(text);
+  useEffect(() => {
+    const next = toText(value);
+    if (next === applied.current) return;
+    applied.current = next;
+    setText(next);
+  }, [value]);
 
   // An input holds one condition: typing would erase the others.
   const several = value && value.kind !== 'set' && !!value.more?.length;
@@ -34,6 +42,7 @@ function FloatingFilter<TData extends RowData>({ column }: { column: GridColumn<
     (s: string) => {
       // Text typed before a filter with several conditions arrived would erase them.
       if (several) return;
+      applied.current = s;
       if (type === 'number') {
         const n = s.trim() === '' ? undefined : Number(s);
         const op = value?.kind === 'number' ? value.op : 'equals';

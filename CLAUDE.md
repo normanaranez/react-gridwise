@@ -116,7 +116,7 @@ This file is the project's memory. Keep it true:
 
 ## Lessons learned
 
-- 2026-12-30: An effect that copies grid state back into an input runs after the paint, so in a big grid it can overwrite letters typed in between (`GlobalSearch` lost them at 100k rows). Skip the copy when the state is what the input itself applied.
+- 2026-12-30: An effect that copies grid state back into an input runs after the paint, so in a big grid it can overwrite letters typed in between (`GlobalSearch` and the filter row lost them at 100k rows; the filter row only for good when a third letter followed, so test three). Skip the copy when the state is what the input itself applied.
 - 2026-12-30: After a dependency upgrade, Vitest can keep using the old version: its transform cache (`node_modules/.vitest-cache`) stores resolved paths, so `@gridwise/core` was loaded twice and tests on symbols, `SCHEMA` and warnings failed. Run `pnpm exec vitest --clearCache` in `packages/datagrid` after changing a version.
 - 2026-12-10: TanStack keys groups by `` `${value}` ``, so `null` becomes the text `"null"`. Normalise in `getGroupingValue` (blanks → `''`), not in the label.
 - 2026-12-10: TanStack's `autoResetExpanded` collapses every row when `data` changes, which closed server groups as soon as their rows loaded. It's now `false` grid-wide.
